@@ -10,3 +10,5 @@ out/
 runtime/
 .env*
 web/models/
+
+/api-data/

@@ -4,7 +4,7 @@ const {promisify}=require('node:util'),run=promisify(execFile)
 const path=require('node:path'),{pathToFileURL}=require('node:url')
 const win32=process.platform==='win32',mac=process.platform==='darwin'
 const base='boltz://app/'
-let win,indicator,hotkey,target,started=false
+let win,indicator,hotkey,target,serial=0,rendererState="idle"
 app.setName('Boltz')
 if(!app.requestSingleInstanceLock()){app.quit()}else{
 app.on('second-instance',()=>{win?.show()})
@@ -35,20 +35,43 @@ app.whenReady().then(async()=>{
  const {workArea:r}=require('electron').screen.getPrimaryDisplay()
  indicator.setPosition(Math.round(r.x+r.width/2-100),r.y+r.height-90)
  indicator.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent('<body style="margin:0;color:white;text-align:center;font:16px/48px system-ui;background:#1f1936"><span style="color:#b6a5ff">●</span> Boltz · Listening</body>'))
- const toggle=()=>{if(!started){target=win.isFocused()?null:focusId()}win.webContents.send('toggle')}
+ const toggle=()=>{
+  if(!win||win.isDestroyed())return
+  if(rendererState==='ready'){
+   rendererState='starting'
+   target={id:++serial,focus:win.isFocused()?null:focusId()}
+   win.webContents.send('toggle',target.id)
+  }else if(rendererState==='recording'){
+   rendererState='finishing'
+   win.webContents.send('toggle',null)
+  }
+ }
  hotkey=['CommandOrControl+Shift+Space','CommandOrControl+Alt+B'].find(key=>globalShortcut.register(key,toggle))
  ipcMain.on('shortcut',e=>{e.returnValue=hotkey?.replace('CommandOrControl',mac?'Cmd':'Ctrl')||'Shortcut unavailable'})
- ipcMain.on('listening',(e,value)=>{
-  started=!!value
-  if(started)indicator.showInactive();else indicator.hide()
+ ipcMain.on('mode',(e,value)=>{
+  if(e.sender!==win.webContents)return
+  if(['idle','loading','failed','ready','starting','recording','finishing'].includes(value))rendererState=value
+  if(value==='recording')indicator.showInactive();else indicator.hide()
  })
- ipcMain.handle('paste',async(e,s)=>{
-  if(e.sender!==win.webContents||typeof s!=='string'||!s.trim()||!target)return 'Transcript ready'
-  const before=await target;target=null
+ ipcMain.handle('paste',async(e,s,id)=>{
+  if(e.sender!==win.webContents||typeof s!=='string'||!s.trim()||!target||id!==target.id)return 'Transcript ready'
+  const captured=target
+  target=null
+  const before=await captured.focus
+  // A newer recording may begin while the old focus lookup is pending.
+  if(captured.id!==serial)return 'Transcript ready · Copy manually'
+  const current=before&&!win.isFocused()?await focusId():null
+  if(captured.id!==serial)return 'Transcript ready · Copy manually'
   clipboard.writeText(s)
-  if(!before||win.isFocused()||before!==await focusId())return 'Copied. Paste manually in your intended app.'
+  if(!before||win.isFocused()||before!==current)return 'Copied. Paste manually in your intended app.'
   try{
-   if(win32)await ps('Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait("^v")')
+   if(win32){
+    // Recheck focus in the *same* native process that sends Ctrl+V. A
+    // separate PowerShell startup could otherwise paste into another window.
+    if(!/^[1-9][0-9]{0,19}$/.test(before))return 'Copied · Paste manually'
+    const result=await ps(foreground.replace('; [BZ.Focus]::GetForegroundWindow().ToInt64()',';')+' Add-Type -AssemblyName System.Windows.Forms; if ([BZ.Focus]::GetForegroundWindow().ToInt64() -ne '+before+') { "BOLTZ_FOCUS_CHANGED" } else { [System.Windows.Forms.SendKeys]::SendWait("^v"); "BOLTZ_PASTE_REQUESTED" }')
+    if(!result.stdout.includes('BOLTZ_PASTE_REQUESTED'))return 'Copied. Paste manually in your intended app.'
+   }
    else if(mac)await run('/usr/bin/osascript',['-e','tell application "System Events" to keystroke "v" using command down'])
    else await run('xdotool',['key','--clearmodifiers','ctrl+v'])
    return 'Paste requested · Transcript copied'
