@@ -1,28 +1,59 @@
 package in.boltzvoice.ime;
+
 import android.inputmethodservice.InputMethodService;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.FrameLayout;
+
 public final class VoiceKeyboard extends InputMethodService {
   private VoiceView view;
-  volatile boolean active;
+  private final EditorSession editor = new EditorSession();
+
+  long captureSession(){return editor.capture();}
+  boolean validSession(long token){return editor.valid(token);}
+
+  private void invalidate(){
+    editor.close();
+    if(view!=null){
+      view.stop();
+      view.send("window.keyboardHidden?.()");
+    }
+  }
+
   @Override public View onCreateInputView(){
-    if(view!=null){view.dispose();}
+    invalidate();
+    if(view!=null)view.dispose();
     FrameLayout frame=new FrameLayout(this);
     view=new VoiceView(this,this);
     frame.addView(view,new FrameLayout.LayoutParams(-1,Math.round(227*getResources().getDisplayMetrics().density)));
     return frame;
   }
   @Override public boolean onEvaluateFullscreenMode(){return false;}
+
+  // An editor can restart without the input-view hiding and may even reuse
+  // its InputConnection proxy. Treat every logical editor start as new.
+  @Override public void onStartInput(EditorInfo info,boolean restarting){
+    invalidate();
+    super.onStartInput(info,restarting);
+  }
   @Override public void onStartInputView(EditorInfo info,boolean restarting){
+    invalidate();
     super.onStartInputView(info,restarting);
-    int kind=info.inputType&0xfff;
-    active=kind!=129&&kind!=145&&kind!=225&&kind!=18;
-    if(view!=null)view.send("window.keyboardShown?.()");
+    boolean permitted=info!=null && info.packageName!=null && EditorSession.permits(info.inputType,false);
+    editor.open(permitted);
+    if(view!=null&&permitted)view.send("window.keyboardShown?.()");
   }
   @Override public void onFinishInputView(boolean finishing){
-    active=false;if(view!=null){view.stop();view.send("window.keyboardHidden?.()");}
+    invalidate();
     super.onFinishInputView(finishing);
   }
-  @Override public void onDestroy(){if(view!=null){view.dispose();}super.onDestroy();}
+  @Override public void onFinishInput(){
+    invalidate();
+    super.onFinishInput();
+  }
+  @Override public void onDestroy(){
+    editor.close();
+    if(view!=null){view.dispose();view=null;}
+    super.onDestroy();
+  }
 }
