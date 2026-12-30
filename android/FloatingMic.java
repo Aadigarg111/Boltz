@@ -20,7 +20,11 @@ public final class FloatingMic extends AccessibilityService {
   private WindowManager.LayoutParams layout;
   private final Handler main = new Handler(Looper.getMainLooper());
   private final Runnable expire = () -> discard();
-  private boolean shown;
+  private boolean shown, expanded;
+  private int anchorX, anchorY;
+  private boolean dragging;
+  private float downX, downY;
+  private int startX,startY;
   // Some keyboards animate after the window event or close without ending input.
   private final Runnable check = new Runnable(){
     public void run(){
@@ -90,25 +94,71 @@ public final class FloatingMic extends AccessibilityService {
       layout=new WindowManager.LayoutParams(dp(56),dp(56),WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL|
         WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT);
-      layout.gravity=Gravity.TOP|Gravity.RIGHT;
+      layout.gravity=Gravity.TOP|Gravity.LEFT;
       layout.setFitInsetsTypes(0);
-      layout.x=dp(14);
+      layout.x=0;
+      bubble.setOnTouchListener((view,event)->touch(event));
     }
-    int y=Math.max(dp(24),top-dp(164));
-    if(shown && y==layout.y)return;
-    layout.y=y;
+    if(!shown){
+      expanded=false;
+      int idle=dp(getSharedPreferences("mic",0).getInt("size",56));
+      layout.width=layout.height=idle;
+      anchorX=getSharedPreferences("mic",0).getInt("anchorX",1000);
+      anchorY=getSharedPreferences("mic",0).getInt("anchorY",0);
+    }else if(dragging)return;
+    int oldX=layout.x,oldY=layout.y,oldWidth=layout.width,oldHeight=layout.height;
+    if(shown&&!expanded){layout.width=layout.height=dp(getSharedPreferences("mic",0).getInt("size",56));}
+    position(top);
     try{
-      if(shown)wm.updateViewLayout(bubble,layout);
+      if(shown){if(oldX!=layout.x||oldY!=layout.y||oldWidth!=layout.width||oldHeight!=layout.height)wm.updateViewLayout(bubble,layout);}
       else{
-        layout.width=layout.height=dp(getSharedPreferences("mic",0).getInt("size",56));
         wm.addView(bubble,layout);
         shown=true;allowed=true;
         bubble.send("window.keyboardShown?.()");
       }
     }catch(RuntimeException ex){hide();}
   }
+  private int clamp(int n,int min,int max){return Math.max(min,Math.min(n,Math.max(min,max)));}
+  private void position(int top){
+    int width=wm.getCurrentWindowMetrics().getBounds().width();
+    int left=dp(8),right=Math.max(left,width-layout.width-dp(8));
+    int low=dp(24),high=Math.max(low,top-layout.height-dp(8));
+    layout.x=left+Math.round((right-left)*anchorX/1000f);
+    layout.y=high-Math.round((high-low)*anchorY/1000f);
+  }
+  private boolean touch(MotionEvent e){
+    if(expanded||!shown)return false;
+    switch(e.getActionMasked()){
+      case MotionEvent.ACTION_DOWN:
+        downX=e.getRawX();downY=e.getRawY();startX=layout.x;startY=layout.y;dragging=false;return false;
+      case MotionEvent.ACTION_MOVE:
+        float dx=e.getRawX()-downX,dy=e.getRawY()-downY;
+        if(!dragging&&Math.hypot(dx,dy)<ViewConfiguration.get(this).getScaledTouchSlop())return false;
+        if(!dragging){
+          dragging=true;
+          MotionEvent cancel=MotionEvent.obtain(e);cancel.setAction(MotionEvent.ACTION_CANCEL);
+          bubble.onTouchEvent(cancel);cancel.recycle();
+        }
+        int top=keyboardTop();if(top<0){hide();return true;}
+        int left=dp(8),right=Math.max(left,wm.getCurrentWindowMetrics().getBounds().width()-layout.width-dp(8));
+        int low=dp(24),high=Math.max(low,top-layout.height-dp(8));
+        layout.x=clamp(startX+Math.round(dx),left,right);
+        layout.y=clamp(startY+Math.round(dy),low,high);
+        anchorX=right>left?Math.round(1000f*(layout.x-left)/(right-left)):0;
+        anchorY=high>low?Math.round(1000f*(high-layout.y)/(high-low)):0;
+        try{wm.updateViewLayout(bubble,layout);}catch(RuntimeException ex){hide();}
+        return true;
+      case MotionEvent.ACTION_UP:
+      case MotionEvent.ACTION_CANCEL:
+        if(!dragging)return false;
+        dragging=false;
+        getSharedPreferences("mic",0).edit().putInt("anchorX",anchorX).putInt("anchorY",anchorY).apply();
+        return true;
+      default:return dragging;
+    }
+  }
   private void hide(){
-    allowed=false; session++;
+    allowed=false; session++; dragging=false; expanded=false;
     if(shown){
       shown=false; bubble.stop(); bubble.send("window.keyboardHidden?.()");
       try{wm.removeViewImmediate(bubble);}catch(IllegalArgumentException ignored){}
@@ -125,11 +175,13 @@ public final class FloatingMic extends AccessibilityService {
   }
   void expand(boolean active){
     main.post(()->{
-      if(layout==null)return;
+      if(layout==null||wm==null)return;
       int idle=dp(getSharedPreferences("mic",0).getInt("size",56));
-      layout.width=active?Math.min(dp(322),getResources().getDisplayMetrics().widthPixels-dp(24)):idle;
-      layout.height=active?dp(getSharedPreferences("mic",0).getBoolean("live",true)?132:56):idle;
-      if(shown)wm.updateViewLayout(bubble,layout);
+      expanded=active;
+      layout.width=active?Math.max(idle,Math.min(dp(224),wm.getCurrentWindowMetrics().getBounds().width()-dp(16))):idle;
+      layout.height=active?dp(getSharedPreferences("mic",0).getBoolean("live",true)?88:48):idle;
+      int top=keyboardTop();
+      if(shown&&top>=0){position(top);try{wm.updateViewLayout(bubble,layout);}catch(RuntimeException ex){hide();}}
     });
   }
   void message(String message){
