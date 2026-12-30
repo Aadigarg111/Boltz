@@ -56,7 +56,8 @@ def main():
                         assert text.startswith('WEBVTT') and '00:00:00.000 -->' in text
                     elif fmt=='srt':
                         assert text.startswith('1\n00:00:00,000 -->')
-                # Browser-owned blob URLs for local playback are not uploads.\n                assert requests and all(m=='GET' and (u.startswith(origin+'/') or u.startswith('blob:'+origin+'/')) for m,u in requests), requests
+                # Browser-owned blob URLs for local playback are not uploads.
+                assert requests and all(m=='GET' and (u.startswith(origin+'/') or u.startswith('blob:'+origin+'/')) for m,u in requests), requests
                 assert not errors, errors
                 browser.close()
                 print('Browser Studio local recognition, cancel/retry, editable captions, exports, responsive width and no upload passed.')
