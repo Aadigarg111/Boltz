@@ -33,7 +33,7 @@ const proc=spawn(process.execPath,[path.join(__dirname,'server.cjs')],{env:{...p
  assert.equal((await fetch(url+'/v1/usage')).status,401);
  assert.equal((await fetch(url+'/v1/usage',{headers:{Authorization:a.key}})).status,401);
  assert.equal((await fetcher('/v1/speech',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+b.key},body:JSON.stringify({text:'x'})})).status,429);
- assert.equal((await fetcher('/v1/usage',{headers:{Authorization:'Bearer '+r.key}})).status,429);
+ let limited=false;for(let i=0;i<=2*p.plans.free.rpm;i++){const response=await fetcher('/v1/usage',{headers:{Authorization:'Bearer '+r.key}});if(response.status===429){limited=true;break;}assert.equal(response.status,200);}assert(limited,'HTTP rate limit must reject a burst even across a minute boundary');
  assert.equal((await fetcher('/v1/transcribe?language=xx',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:Buffer.alloc(2)})).status,400);
  assert.equal((await fetcher('/v1/transcribe',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:Buffer.alloc(480002)})).status,413);
  const speech='Let us meet tomorrow morning.';
