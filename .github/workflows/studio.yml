@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   captions:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,6 +33,6 @@ jobs:
           test -s dist/models/en-ru-uk.tzf.gz.bin
       - name: Install Chromium for browser integration
         run: |
-          python3 -m pip install --user playwright==1.51.1
+          python3 -m pip install --user playwright==1.66.1
           python3 -m playwright install --with-deps chromium
       - run: python3 tests/studio-browser.py
