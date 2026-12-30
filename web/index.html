@@ -12,52 +12,52 @@
 <symbol id="brand" viewBox="0 0 40 40"><path d="M3 17v7m8-16v24M20 3v34m9-27v19m8-13v7" stroke-width="4.7"/></symbol>
 <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M15 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1"/></symbol>
 </defs></svg>
-<header class="wrap"><a class="logo" href="#top"><svg><use href="#brand"/></svg>Boltz</a><nav id="nav"><a href="#features">Features</a><a href="#languages">Languages</a><a href="#downloads">Download</a><a href="#faq">FAQ</a></nav><a class="btn dark small" href="dictate.html">Open editor <svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a><button id="menu" aria-label="Toggle menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button></header>
-<main>
+<header class="wrap"><a class="logo" href="#top"><svg aria-hidden="true"><use href="#brand"/></svg>Boltz</a><nav id="nav" aria-label="Main navigation"><a href="#features">Features</a><a href="#languages">Languages</a><a href="#downloads">Download</a><a href="#faq">FAQ</a></nav><a class="btn dark small" href="dictate.html">Open editor <svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a><button id="menu" aria-label="Toggle menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button></header>
+<a class="skip-link" href="#main-content">Skip to content</a><main id="main-content" tabindex="-1">
 <section class="hero wrap">
 
 <div class="pitch">
-<div class="tag"><i></i> Boltz 0.3 / Voice typing</div>
+<div class="tag"><i></i> Voice typing / Early preview</div>
 <h1>Write at the<br>speed of <em>talk.</em></h1>
-<p>Speak in English, Hindi or Hinglish. Watch your words appear as you talk, even offline.</p>
+<p>Speak in English, Hindi or Hinglish. Watch your words appear as you talk, with offline recognition after the first language-pack download.</p>
 <div class="cta"><a class="btn violet" href="#downloads"><svg><use href="#get"/></svg>Download Boltz</a><a class="btn light" href="dictate.html"><svg><use href="#mic"/></svg>Try in browser</a></div>
 </div>
-<div class="example" aria-label="Sample dictation">
+<div class="example" aria-label="Illustrative sample dictation">
 <div class="hardware"><div class="badge"><svg><use href="#brand"/></svg> Boltz</div><div class="grill"></div></div>
 <div class="glass">
 <div class="display"><span id="rec">● &nbsp; DEMO</span><span>ENG / 01</span></div>
 <button id="play" aria-label="Play sample transcription" title="Play sample transcription"><span class="playcircle"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7Z" fill="currentColor"/></svg></span><span id="wave"></span><span class="time">0:04</span></button>
 </div><div class="sample"><span id="dictation">Let’s meet at five for coffee.</span><button id="copySample" aria-label="Copy example"><svg><use href="#copy"/></svg></button></div>
-<div class="bottom"><span>VOICE RECORDER &nbsp; / &nbsp; 03</span><div class="slots"></div></div></div>
+<div class="bottom"><span>INTERACTIVE EXAMPLE</span><div class="slots"></div></div></div>
 </section>
-<div class="trust wrap"><span><svg viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 11l3 3 5-5"/></svg>Audio stays on device</span>
-<span><svg viewBox="0 0 24 24"><path d="M2 2l20 20M3 9l1-1m4-3q7-2 14 4M6 13q3-3 6-3m4 1 2 2m-9 4q3-3 6 0m-3 3v.2"/></svg>Works offline</span>
+<div class="trust wrap"><span><svg viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 11l3 3 5-5"/></svg>Local speech processing</span>
+<span><svg viewBox="0 0 24 24"><path d="M2 2l20 20M3 9l1-1m4-3q7-2 14 4M6 13q3-3 6-3m4 1 2 2m-9 4q3-3 6 0m-3 3v.2"/></svg>Offline after setup</span>
 <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>6 languages + Hinglish</span></div>
 <section class="work wrap" id="features">
 <div class="intro"><span class="label">Speech cleanup</span><h2>Skip the “ums”.</h2><p>Pause or hesitate mid-sentence. Boltz removes common fillers as you finish. Pick Verbatim when every word matters.</p><a class="textlink" href="dictate.html">Open the editor ↗</a></div>
 <div class="lab"><div class="tabs"><button aria-pressed="true" data-example="0">Message</button><button aria-pressed="false" data-example="1">Hinglish</button><button aria-pressed="false" data-example="2">List</button></div>
 <label for="spoken">What you say · Edit to try</label><textarea id="spoken" rows="3"></textarea>
-<div class="result"><b>What Boltz writes</b><div id="written"></div></div></div>
+<div class="result"><b>What Boltz writes</b><div id="written" aria-live="polite" aria-atomic="true"></div></div></div>
 </section>
 <section class="wrap mobileFeature"><div class="phone" aria-label="Android floating mic illustration">
 <div class="screen"><div class="line"></div><div class="line short"></div>
 <div class="floating"><span>×</span><span id="signal"></span><small>0:02</small><b>✓</b></div>
 <div class="compose">Message<span></span></div><div id="keys" aria-hidden="true"></div></div></div>
-<div class="intro"><span class="label">Android 13+</span><h2>Keep your<br>keyboard.</h2><p>Tap the floating mic above your keyboard. Speak, then tap the check to insert your words at the cursor. Tap × to discard them.</p>
+<div class="intro"><span class="label">Android 13+</span><h2>Keep your<br>keyboard.</h2><p>Enable Boltz in Android Accessibility, then tap the movable mic above your keyboard. Speak and tap ✓ to insert or × to discard. The overlay is a preview and may vary by device.</p>
 <a class="btn light" data-file="Boltz-Android.apk">Get the Android APK</a></div></section>
-<section class="langs" id="languages"><div class="wrap"><span class="label">Languages</span><h2>Pick a language.</h2><p>Choose a language before recording. Try Hinglish for Hindi in Roman letters with English words mixed in.</p><div id="cards"><button aria-pressed="true">English</button><button>हिन्दी</button><button>Hinglish</button><button>मराठी</button><button>اردو</button><button>Українська</button><button>Русский</button></div><blockquote id="phrase" dir="auto">Can we talk tomorrow?</blockquote><a href="dictate.html" id="tryLanguage" class="btn light"><svg><use href="#mic"/></svg>Try English</a></div></section>
-<section class="wrap work" id="downloads"><div class="intro"><span class="label">Downloads · Preview</span><h2>Get Boltz.</h2><p>Desktop and Android builds include both voice packs. The web app caches packs as space allows. On low storage, switching languages can replace a previous pack.</p><p class="meta">These are early test builds. Windows is unsigned, Android uses a preview key, and macOS is not notarized.</p></div>
+<section class="langs" id="languages"><div class="wrap"><span class="label">Languages</span><h2>Pick a language.</h2><p>Choose a language before recording. Try Hinglish for Hindi in Roman letters with English words mixed in.</p><div id="cards"><button aria-pressed="true">English</button><button aria-pressed="false">हिन्दी</button><button aria-pressed="false">Hinglish</button><button aria-pressed="false">मराठी</button><button aria-pressed="false">اردو</button><button aria-pressed="false">Українська</button><button aria-pressed="false">Русский</button></div><blockquote id="phrase" dir="auto">Can we talk tomorrow?</blockquote><a href="dictate.html" id="tryLanguage" class="btn light"><svg><use href="#mic"/></svg>Try English</a></div></section>
+<section class="wrap work" id="downloads"><div class="intro"><span class="label">Downloads · Preview</span><h2>Get Boltz.</h2><p>Desktop and Android bundles include voice packs. The web app downloads and caches packs as space allows. On low storage, switching languages can replace a previous pack.</p><p class="meta">These are early test builds. Windows is unsigned, Android uses a preview key (save transcripts before replacing an older preview), and macOS is not notarized.</p></div>
 <div id="platforms">
-<a data-file="Boltz-Setup-x64.exe"><span>Windows<small>x64 installer · EXE</small></span></a>
-<a data-file="Boltz-Android.apk"><span>Android<small>APK · Floating mic on Android 13+</small></span></a>
-<a data-file="Boltz-macOS-arm64.zip"><span>macOS<small>Apple silicon · ZIP</small></span></a>
-<a data-file="Boltz-macOS-x64.zip"><span>macOS<small>Intel · ZIP</small></span></a>
-<a data-file="Boltz-Linux-x64.tar.gz"><span>Linux<small>x64 · TAR.GZ</small></span></a>
+<a href="https://github.com/Aadigarg111/Boltz/releases" data-file="Boltz-Setup-x64.exe"><span>Windows<small>x64 installer · EXE</small></span></a>
+<a href="https://github.com/Aadigarg111/Boltz/releases" data-file="Boltz-Android.apk"><span>Android<small>APK · Floating mic on Android 13+</small></span></a>
+<a href="https://github.com/Aadigarg111/Boltz/releases" data-file="Boltz-macOS-arm64.zip"><span>macOS<small>Apple silicon · ZIP</small></span></a>
+<a href="https://github.com/Aadigarg111/Boltz/releases" data-file="Boltz-macOS-x64.zip"><span>macOS<small>Intel · ZIP</small></span></a>
+<a href="https://github.com/Aadigarg111/Boltz/releases" data-file="Boltz-Linux-x64.tar.gz"><span>Linux<small>x64 · TAR.GZ</small></span></a>
 <a href="dictate.html"><span>iPhone &amp; iPad<small>Open in Safari and add to Home Screen</small></span><svg><use href="#mic"/></svg></a>
 </div></section>
 <section class="wrap faq" id="faq"><h2>Questions?</h2>
 <details><summary>How do I dictate into another app?</summary><p>Leave Boltz open on desktop. Focus the text field and press Ctrl + Shift + Space, or Cmd + Shift + Space on Mac. Press again to finish. Auto-paste replaces your clipboard. On Mac, allow Accessibility access. On Linux, automatic paste uses xdotool on X11. Use Copy on Wayland.</p></details>
-<details><summary>How do I set up the Android keyboard?</summary><p>On Android 13 or later, allow microphone access in Boltz. Tap Set up and enable Boltz floating mic in Accessibility. Android grants broad screen access. Boltz uses keyboard bounds and editor details to show the mic in supported text fields. It ignores fields marked as passwords. If Accessibility is unavailable, use the alternative Boltz Voice keyboard on Android 9+. Keep Android System WebView up to date.</p></details>
+<details><summary>How do I set up the Android keyboard?</summary><p>On Android 13 or later, allow microphone access in Boltz. Tap Set up and enable Boltz floating mic in Accessibility. Android grants broad screen access. Boltz uses keyboard bounds and editor details to show the mic in supported text fields. It ignores fields marked as passwords. If Android restricts downloaded-app Accessibility, open App info and review the system’s security instructions. Only enable access if you trust the app. If Accessibility is unavailable, use the alternative Boltz Voice keyboard on Android 9+. Keep Android System WebView up to date.</p></details>
 <details><summary>Does my voice leave this device?</summary><p>TinyASR processes speech locally. Audio stays in memory during dictation. Transcript history is optional and stored on your device. The web version needs an initial connection to load the app and each language pack. Browser storage can be cleared by your device.</p></details>
 <details><summary>Can I add my own words and shortcuts?</summary><p>Yes. In Settings, type “git hub=GitHub” in Dictionary, or add a phrase like “my sign off=Thanks, Aadi” to Snippets. You can also say “new line”, “question mark” and “comma”.</p></details>
 <details><summary>What works on iPhone and iPad?</summary><p>Dictate inside the web editor and copy your text into another app. This preview does not include a system-wide iOS keyboard. Use a current Safari version with WebAssembly SIMD and microphone support.</p></details>
