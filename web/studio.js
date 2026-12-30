@@ -35,7 +35,7 @@ $('go').onclick=async()=>{
     if(!decoded.duration||decoded.duration>StudioCore.MAX_SECONDS)throw Error('Audio must be between 0 and 5 minutes');
     const render=new OfflineAudioContext(1,Math.ceil(decoded.duration*StudioCore.RATE),StudioCore.RATE);
     const source=render.createBufferSource();source.buffer=decoded;source.connect(render.destination);source.start();
-    const mono=(await render.startRendering()).getChannelData(0);
+    const mono=new Float32Array((await render.startRendering()).getChannelData(0));
     if(id!==generation)return;
     worker=new Worker('studio-worker.js');
     worker.onerror=()=>{if(id===generation){end();status.textContent='Worker failed. A current browser and voice pack are required.';}};
