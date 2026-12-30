@@ -1,0 +1,35 @@
+name: Tools hub browser regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'web/tools*'
+      - 'web/studio.html'
+      - 'web/image-tools.html'
+      - 'web/developers.html'
+      - 'tests/tools-browser.cjs'
+      - '.github/workflows/tools-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned browser runner
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Stage site files
+        run: |
+          mkdir -p dist
+          find web -maxdepth 1 -type f -exec cp {} dist/ \;
+      - name: Test actual tool availability and filtering
+        run: node tests/tools-browser.cjs dist

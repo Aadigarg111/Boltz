@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10100f">
+<meta name="description" content="Private voice typing, audio transcription, image tools and developer resources. Find the tools available in your build of Boltz.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tools — Boltz</title><link rel="icon" href="icon.svg"><link rel="preload" href="font.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="tools.css"><script src="tools.js" defer></script>
+</head><body>
+<a class="skip" href="#main">Skip to tools</a>
+<svg class="symbols" aria-hidden="true"><defs>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></symbol>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M3 10v4m4-7v10m5-15v20m5-15v10m4-7v4"/></symbol>
+<symbol id="image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M5 19l6-6 3 3 3-4 3 3"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 11l3 3 5-5"/></symbol>
+</defs></svg>
+<header class="wrap top"><a href="index.html" class="brand"><img src="icon.svg" alt="" width="32" height="32">Boltz</a><nav aria-label="Main"><a href="index.html">Home</a><a href="tools.html" aria-current="page">Tools</a><a class="top-cta" href="dictate.html">Open editor <svg aria-hidden="true"><use href="#arrow"/></svg></a></nav></header>
+<main class="wrap" id="main" tabindex="-1">
+<section class="hero"><div class="eyebrow"><span></span> THE BOLTZ WORKSPACE</div><h1>Everything you need.<br><em>Nothing you don't.</em></h1><p>Tools for voice, media and developers. Explore what's ready in this build; keep your files on your own device wherever the tool runs locally.</p><div class="privacy"><svg aria-hidden="true"><use href="#shield"/></svg><span><strong>Local-first.</strong> Browser tools process your files here. Developer APIs are a separate, self-hosted workflow.</span></div></section>
+<section class="catalogue" aria-labelledby="catalogue-title">
+<div class="catalogue-head"><div><span class="eyebrow">FIND YOUR TOOL</span><h2 id="catalogue-title">Your toolkit.</h2></div><label class="search"><svg aria-hidden="true"><use href="#search"/></svg><span class="sr-only">Search tools</span><input id="query" type="search" placeholder="Search tools…" autocomplete="off"></label></div>
+<div class="controls"><div class="filters" role="group" aria-label="Tool categories"><button type="button" data-filter="all" aria-pressed="true">All tools</button><button type="button" data-filter="voice" aria-pressed="false">Voice</button><button type="button" data-filter="media" aria-pressed="false">Media</button><button type="button" data-filter="developer" aria-pressed="false">Developer</button></div><label class="available"><input id="available" type="checkbox"> Ready tools only</label></div>
+<p id="count" class="count" role="status">Four tools in the catalogue</p>
+<div id="cards" class="grid">
+<article class="card featured" data-category="voice" data-ready="true" data-keywords="dictate mic microphone typing speech notes multilingual voice hinglish live text">
+<div class="card-top"><div class="tile"><svg aria-hidden="true"><use href="#mic"/></svg></div><span class="badge ready">AVAILABLE</span></div><p class="kicker">01 / VOICE</p><h3>Live dictation</h3><p class="description">Speak into your microphone and get editable text in your browser. Common filler cleanup, language selection and local transcript tools.</p><div class="facts"><span>On-device</span><span>Initial model download</span></div><div class="card-end"><span class="privacy-note">Speech stays on this device</span><a class="open" href="dictate.html">Open <svg aria-hidden="true"><use href="#arrow"/></svg></a></div></article>
+<article class="card" data-category="voice" data-ready="false" data-page="studio.html" data-title="Boltz Studio · Local transcription" data-keywords="audio upload speech transcription subtitles captions srt vtt txt mp3 wav">
+<div class="card-top"><div class="tile"><svg aria-hidden="true"><use href="#wave"/></svg></div><span class="badge readiness">CHECKING</span></div><p class="kicker">02 / VOICE</p><h3>Audio Studio</h3><p class="description">Transcribe a local audio recording and edit captions. Export TXT, SRT and VTT; timestamps are approximate, not word-aligned.</p><div class="facts"><span>Local processing</span><span>Audio files · preview limits</span></div><div class="card-end"><span class="privacy-note">No file upload required</span><span class="availability" aria-live="polite">Checking availability…</span></div></article>
+<article class="card" data-category="media" data-ready="false" data-page="image-tools.html" data-title="Boltz Image Lab · Private image tools" data-keywords="image crop resize convert compress photo media jpeg jpg png webp">
+<div class="card-top"><div class="tile"><svg aria-hidden="true"><use href="#image"/></svg></div><span class="badge readiness">CHECKING</span></div><p class="kicker">03 / MEDIA</p><h3>Image Lab</h3><p class="description">Crop, resize and re-encode JPG, PNG and WebP files in your browser. Set dimensions and quality, then save the output.</p><div class="facts"><span>Local processing</span><span>Still images only</span></div><div class="card-end"><span class="privacy-note">No image upload required</span><span class="availability" aria-live="polite">Checking availability…</span></div></article>
+<article class="card" data-category="developer" data-ready="false" data-page="developers.html" data-title="Developers — Boltz" data-keywords="developer api speech to text text to speech stt tts voice agents integration documentation self hosted">
+<div class="card-top"><div class="tile"><svg aria-hidden="true"><use href="#code"/></svg></div><span class="badge readiness">CHECKING</span></div><p class="kicker">04 / DEVELOPER</p><h3>Developer resources</h3><p class="description">Explore setup and API documentation for self-hosted speech-to-text and text-to-speech. Public API access and payments are not activated.</p><div class="facts"><span>Self-hosted preview</span><span>Documentation</span></div><div class="card-end"><span class="privacy-note">You control your server</span><span class="availability" aria-live="polite">Checking availability…</span></div></article>
+</div>
+<div id="empty" class="empty" hidden><h3>No matching tools.</h3><p>Try another search or show all categories.</p><button id="reset" type="button">Reset filters</button></div>
+<noscript><p class="noscript">JavaScript is required to check which preview tools are included in this build. Live dictation remains directly accessible.</p></noscript>
+</section>
+<section class="desktop"><div><p class="eyebrow">DESKTOP &amp; MOBILE</p><h2>Take Boltz with you.</h2><p>Explore device-specific preview limitations and the latest available installers.</p></div><a href="index.html#downloads" class="open">View downloads <svg aria-hidden="true"><use href="#arrow"/></svg></a></section>
+</main><footer class="wrap footer"><a href="index.html" class="brand"><img src="icon.svg" width="24" height="24" alt="">Boltz</a><span>Local-first software • Early preview</span><a href="NOTICE.txt">Credits &amp; licences</a></footer>
+</body></html>
