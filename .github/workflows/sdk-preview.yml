@@ -1,0 +1,26 @@
+name: Developer SDK tests
+on:
+  pull_request:
+    paths:
+      - 'clients/**'
+      - 'examples/**'
+      - 'api/**'
+      - 'web/engine.js'
+      - 'scripts/models.sh'
+      - '.github/workflows/sdk-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sdk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: ffmpeg -filters 2>&1 | grep flite
+      - run: bash scripts/models.sh
+      - run: node clients/test.mjs
