@@ -6,7 +6,6 @@ import android.app.KeyguardManager;
 import android.content.*;
 import android.graphics.*;
 import android.os.*;
-import android.text.InputType;
 import android.view.*;
 import android.view.accessibility.*;
 import android.view.inputmethod.EditorInfo;
@@ -29,12 +28,13 @@ public final class FloatingMic extends AccessibilityService {
   private final Runnable check = new Runnable(){
     public void run(){
       main.removeCallbacks(this);
-      refresh();
-      if(wm!=null && eligible())main.postDelayed(this,shown?220:450);
+      try {
+        refresh();
+        if(wm!=null && eligible())main.postDelayed(this,shown?220:450);
+      }catch(RuntimeException unavailable){hide();}
     }
   };
-  private volatile long session;
-  private volatile boolean allowed;
+  private final EditorSession editor = new EditorSession();
   private final BroadcastReceiver screen = new BroadcastReceiver(){
     public void onReceive(Context context, Intent intent){hide();}
   };
@@ -65,10 +65,7 @@ public final class FloatingMic extends AccessibilityService {
        getSystemService(KeyguardManager.class).isKeyguardLocked() || !getSystemService(PowerManager.class).isInteractive())return false;
     EditorInfo info=method.getCurrentInputEditorInfo();
     if(info==null || info.packageName==null)return false;
-    int kind=info.inputType & InputType.TYPE_MASK_CLASS;
-    int variant=info.inputType & InputType.TYPE_MASK_VARIATION;
-    return kind==InputType.TYPE_CLASS_TEXT && variant!=InputType.TYPE_TEXT_VARIATION_PASSWORD &&
-        variant!=InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD && variant!=InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD;
+    return EditorSession.permits(info.inputType,true);
   }
   private int keyboardTop(){
     Rect r=new Rect();
@@ -113,7 +110,7 @@ public final class FloatingMic extends AccessibilityService {
       if(shown){if(oldX!=layout.x||oldY!=layout.y||oldWidth!=layout.width||oldHeight!=layout.height)wm.updateViewLayout(bubble,layout);}
       else{
         wm.addView(bubble,layout);
-        shown=true;allowed=true;
+        shown=true;editor.open(true);
         bubble.send("window.keyboardShown?.()");
       }
     }catch(RuntimeException ex){hide();}
@@ -158,24 +155,30 @@ public final class FloatingMic extends AccessibilityService {
     }
   }
   private void hide(){
-    allowed=false; session++; dragging=false; expanded=false;
+    editor.close();dragging=false;expanded=false;
     if(shown){
       shown=false; bubble.stop(); bubble.send("window.keyboardHidden?.()");
-      try{wm.removeViewImmediate(bubble);}catch(IllegalArgumentException ignored){}
+      try{wm.removeViewImmediate(bubble);}catch(RuntimeException ignored){}
       main.postDelayed(expire,60000);
     }
   }
-  long captureSession(){return allowed?session:-1;}
-  void insert(long start,String text){
-    main.post(()->{
-      if(!allowed || start!=session || !eligible() || keyboardTop()<0 || text.trim().isEmpty())return;
-      InputMethod.AccessibilityInputConnection conn=getInputMethod().getCurrentInputConnection();
-      if(conn!=null)conn.commitText(text,1,null);
+  long captureSession(){return editor.capture();}
+  boolean validSession(long token){return editor.valid(token);}
+  boolean insert(long start,String text){
+    if(!editor.valid(start)||text==null||text.trim().isEmpty())return false;
+    return main.post(()->{
+      if(!editor.valid(start))return;
+      try{
+        if(!eligible() || keyboardTop()<0)return;
+        InputMethod.AccessibilityInputConnection conn=getInputMethod().getCurrentInputConnection();
+        if(conn!=null)conn.commitText(text,1,null);
+      }catch(RuntimeException unavailable){hide();}
     });
   }
   void expand(boolean active){
+    long token=editor.capture();
     main.post(()->{
-      if(layout==null||wm==null)return;
+      if(!editor.valid(token)||layout==null||wm==null)return;
       int idle=dp(getSharedPreferences("mic",0).getInt("size",56));
       expanded=active;
       layout.width=active?Math.max(idle,Math.min(dp(224),wm.getCurrentWindowMetrics().getBounds().width()-dp(16))):idle;
@@ -185,7 +188,8 @@ public final class FloatingMic extends AccessibilityService {
     });
   }
   void message(String message){
-    main.post(()->{if(shown)Toast.makeText(this,message,Toast.LENGTH_SHORT).show();});
+    long token=editor.capture();
+    main.post(()->{if(shown&&editor.valid(token))Toast.makeText(this,message,Toast.LENGTH_SHORT).show();});
   }
   private void discard(){
     if(!shown && bubble!=null){bubble.dispose();bubble=null;}

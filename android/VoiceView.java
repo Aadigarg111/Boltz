@@ -5,6 +5,7 @@ import android.media.*;
 import android.view.inputmethod.*;
 import android.util.Base64;
 import android.provider.Settings;
+import android.widget.Toast;
 import java.io.*;
 public final class VoiceView extends WebView {
   private final VoiceKeyboard keyboard;
@@ -38,23 +39,41 @@ public final class VoiceView extends WebView {
     loadUrl("https://app.boltz.invalid/"+(home?"mobile.html":"dictate.html"+(service!=null?"?bubble":k==null?"":"?keyboard")));
   }
   void send(String code){new android.os.Handler(android.os.Looper.getMainLooper()).post(()->{if(!disposed)evaluateJavascript(code,null);});}
-  synchronized void dispose(){disposed=true;stop();destroy();}
+  synchronized void dispose(){if(disposed)return;disposed=true;stop();destroy();}
   synchronized void stop(){
     AudioRecord a=recorder;recorder=null;
-    if(a!=null){try{a.stop();}catch(Exception ignored){}a.release();}
+    if(a!=null){
+      try{a.stop();}catch(RuntimeException ignored){}
+      try{a.release();}catch(RuntimeException ignored){}
+    }
+  }
+  private boolean recordingTargetValid(){
+    if(floating!=null)return floating.validSession(session);
+    return keyboard==null||(keyboard.validSession(session)&&target!=null&&target==keyboard.getCurrentInputConnection());
+  }
+  private void inputUnavailable(){
+    if(keyboard!=null)post(()->{if(!disposed)Toast.makeText(getContext(),
+        "Dictation is not available in this field. Switch keyboards or select a text field.",
+        Toast.LENGTH_SHORT).show();});
   }
   synchronized boolean record(){
-    if(disposed||recorder!=null||getContext().checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=0)return false;
+    if(disposed||recorder!=null)return false;
+    session=-1;target=null;
+    if(getContext().checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=0)return false;
     if(floating!=null && (session=floating.captureSession())<0)return false;
     if(keyboard!=null){
-      if(!keyboard.active)return false;
-      target=keyboard.getCurrentInputConnection();if(target==null)return false;
+      session=keyboard.captureSession();
+      if(session<0){inputUnavailable();return false;}
+      target=keyboard.getCurrentInputConnection();
     }
+    if(!recordingTargetValid())return false;
     try{
       int channel=AudioFormat.CHANNEL_IN_MONO,encoding=AudioFormat.ENCODING_PCM_16BIT;
       AudioRecord a=new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION,16000,channel,encoding,Math.max(8192,AudioRecord.getMinBufferSize(16000,channel,encoding)*2));
       recorder=a;a.startRecording();
-      if(a.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING){stop();return false;}
+      if(a.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING||!recordingTargetValid()){
+        stop();session=-1;target=null;return false;
+      }
       new Thread(()->{
         byte[] data=new byte[2048];
         try{
@@ -64,20 +83,27 @@ public final class VoiceView extends WebView {
             String b=Base64.encodeToString(data,0,n,Base64.NO_WRAP);
             post(()->{if(recorder==a)evaluateJavascript("onPcm('"+b+"')",null);});
           }
+        }catch(RuntimeException unavailable){
+          // AudioRecord may be stopped/released by a simultaneous editor
+          // switch or fail when access is revoked. Never crash the process.
         }finally{if(recorder==a)post(()->{if(recorder==a){stop();send("stop(true)");}});}
       },"Boltz microphone").start();
       return true;
-    }catch(Exception e){stop();return false;}
+    }catch(RuntimeException e){stop();session=-1;target=null;return false;}
   }
   public final class Bridge{
     @JavascriptInterface public boolean start(){return record();}
     @JavascriptInterface public void stop(){VoiceView.this.stop();}
     @JavascriptInterface public boolean insert(String t){
-      if(floating!=null){floating.insert(session,t);return true;}
+      if(disposed||t==null||t.trim().isEmpty())return false;
+      final long token=session;
+      if(floating!=null)return floating.insert(token,t);
       InputConnection captured=target;
-      if(keyboard==null||!keyboard.active||captured==null||keyboard.getCurrentInputConnection()!=captured)return false;
-      post(()->{if(keyboard.active&&captured==keyboard.getCurrentInputConnection())captured.commitText(t,1);});
-      return true;
+      if(keyboard==null||!keyboard.validSession(token)||captured==null||keyboard.getCurrentInputConnection()!=captured)return false;
+      return post(()->{
+        if(disposed||!keyboard.validSession(token)||captured!=keyboard.getCurrentInputConnection())return;
+        try{if(!captured.commitText(t,1))inputUnavailable();}catch(RuntimeException unavailable){inputUnavailable();}
+      });
     }
     @JavascriptInterface public void copy(String t){post(()->getContext().getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Boltz",t)));}
     @JavascriptInterface public boolean granted(){return getContext().checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==0;}
@@ -108,6 +134,15 @@ public final class VoiceView extends WebView {
     }
     @JavascriptInterface public void setup(){post(()->getContext().startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));}
     @JavascriptInterface public void switchKeyboard(){post(()->getContext().getSystemService(InputMethodManager.class).showInputMethodPicker());}
-    @JavascriptInterface public void remove(){post(()->{if(keyboard!=null&&keyboard.getCurrentInputConnection()!=null)keyboard.getCurrentInputConnection().deleteSurroundingText(1,0);});}
+    @JavascriptInterface public void remove(){
+      if(keyboard==null||disposed)return;
+      final long token=keyboard.captureSession();
+      InputConnection captured=keyboard.getCurrentInputConnection();
+      if(token<0||captured==null)return;
+      post(()->{
+        if(disposed||!keyboard.validSession(token)||keyboard.getCurrentInputConnection()!=captured)return;
+        try{captured.deleteSurroundingText(1,0);}catch(RuntimeException unavailable){inputUnavailable();}
+      });
+    }
   }
 }

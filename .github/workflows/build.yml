@@ -76,6 +76,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Android editor-session regression
+        run: |
+          testdir=$(mktemp -d)
+          trap 'rm -rf -- "$testdir"' EXIT
+          javac --release 8 -d "$testdir" android/EditorSession.java android/tests/EditorSessionTest.java
+          java -cp "$testdir" in.boltzvoice.ime.EditorSessionTest
       - run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
           bash scripts/models.sh
