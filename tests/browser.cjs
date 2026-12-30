@@ -44,13 +44,22 @@ const server=http.createServer(async(req,res)=>{
     assert.equal(await page.locator('#nav a[href="tools.html"]').count(),1);
     assert.equal(await page.locator('#nav a[href="developers.html"]').count(),1);
     assert.equal(await page.locator('.cta a[href="dictate.html"]').count(),1);
-    assert.deepEqual(await page.locator('[data-product-link]').evaluateAll(els=>els.map(e=>e.getAttribute('href'))),['studio.html','image-tools.html','developers.html']);
-    for(const [file,title] of [['tools.html','Tools — Boltz'],['studio.html','Boltz Studio · Local transcription'],['image-tools.html','Boltz Image Lab · Private image tools'],['developers.html','Developers — Boltz']]){
+    const productRoutes=[['studio.html','Boltz Studio · Local transcription','Audio Studio'],['image-tools.html','Boltz Image Lab · Private image tools','Image Lab'],['audio-tools.html','Boltz Audio Lab · Private audio tools','Audio Lab'],['document-tools.html','Boltz Document Lab · Images to PDF','Document Lab'],['developers.html','Developers — Boltz','Build with Boltz']];
+    assert.deepEqual(await page.locator('[data-product-link]').evaluateAll(els=>els.map(e=>e.getAttribute('href'))),productRoutes.map(x=>x[0]));
+    const productBoxes=await page.locator('[data-product-link]').evaluateAll(els=>els.map(e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height,overflow:e.scrollWidth>e.clientWidth+1}}));
+    assert(productBoxes.every(b=>b.x>=-1&&b.r<=width+1&&b.w>=44&&b.h>=44&&!b.overflow),'Workspace cards clipped at '+width);
+    for(let i=0;i<productBoxes.length;i++)for(let j=i+1;j<productBoxes.length;j++){
+      const a=productBoxes[i],b=productBoxes[j];assert(a.r<=b.x+1||b.r<=a.x+1||a.b<=b.y+1||b.b<=a.y+1,'Workspace overlap at '+width);
+    }
+    for(const [, ,name] of productRoutes)assert.equal(await page.getByRole('link',{name,exact:true}).count(),1,'Missing accessible product name '+name);
+    for(const [file,title] of [['tools.html','Tools — Boltz'],...productRoutes]){
       const res=await page.request.get(base+'/'+file);assert.equal(res.status(),200,'Missing real tool '+file);
       assert((await res.text()).includes('<title>'+title+'</title>'),'Wrong page '+file);
     }
+    assert(await page.locator('.skip-link').evaluate(e=>e.getBoundingClientRect().width===1&&getComputedStyle(e).clipPath!=='none'),'Unfocused skip link must stay visually hidden');
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(()=>document.activeElement.className),'skip-link','Skip navigation should be first');
+    assert(await page.locator('.skip-link').evaluate(e=>e.getBoundingClientRect().width>44&&getComputedStyle(e).clipPath==='none'),'Focused skip link must be visible');
     await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'main-content','Skip link destination');
     await page.locator('[data-example="1"]').click();
@@ -74,8 +83,15 @@ const server=http.createServer(async(req,res)=>{
      await page.waitForFunction(()=>!document.querySelector('#play').classList.contains('playing'),{},{timeout:10000});
      assert.equal(await page.locator('#dictation').textContent(),'Let’s meet at five for coffee.');
     }
+    if(width===390){
+      for(const [file,title,name] of productRoutes){
+        await page.getByRole('link',{name,exact:true}).click();
+        await page.waitForURL(base+'/'+file);assert.equal(await page.title(),title,'Wrong product entry '+name);
+        await page.goBack();
+      }
+    }
     assert.deepEqual(errors,[]);
-    console.log('PASS landing viewport '+width+'px; downloads, interactive examples, real product links, keyboard navigation');
+    console.log('PASS landing viewport '+width+'px; downloads, interactive examples, five real product links, card bounds, keyboard navigation');
    } finally { await context.close(); }
   }
   const {page,context,errors}=await pageFor(390);

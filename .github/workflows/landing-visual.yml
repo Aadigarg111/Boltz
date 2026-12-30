@@ -1,0 +1,28 @@
+name: Landing visual evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['web/index.html','web/landing.css','tests/landing-visual.cjs','.github/workflows/landing-visual.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          npm install --no-save --ignore-scripts playwright@1.62.1
+          npx playwright install --with-deps chromium
+          node tests/landing-visual.cjs visual-evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: landing-visual-evidence
+          path: visual-evidence/*.png
+          retention-days: 1

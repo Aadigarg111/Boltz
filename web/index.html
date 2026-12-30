@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111110">
-<meta name="description" content="Boltz is a local-first toolkit for voice typing, audio transcription, image tools and self-hosted speech API resources.">
+<meta name="description" content="Boltz is a local-first workspace for voice typing, audio transcription and editing, image conversion, PDF creation and self-hosted speech APIs.">
 <title>Boltz — Private voice typing</title><link rel="icon" href="icon.svg"><link rel="preload" href="font.woff2" as="font" crossorigin><link rel="stylesheet" href="landing.css">
 </head>
 <body id="top">
@@ -34,11 +34,34 @@
 <span><svg viewBox="0 0 24 24"><path d="M2 2l20 20M3 9l1-1m4-3q7-2 14 4M6 13q3-3 6-3m4 1 2 2m-9 4q3-3 6 0m-3 3v.2"/></svg>Offline after setup</span>
 <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>6 languages + Hinglish</span></div>
 <section class="suite wrap" id="toolkit" aria-labelledby="suite-title">
-<div class="suite-head"><div><span class="label">More ways to work</span><h2 id="suite-title">Your private workspace.</h2><p>Beyond dictation, process audio and images locally or explore the self-hosted speech API.</p></div><a class="btn light" href="tools.html">Browse tools ↗</a></div>
+<div class="suite-head"><div><span class="label">More ways to work</span><h2 id="suite-title">Your private workspace.</h2><p>Work with recordings, images and documents right on your device. Build your own speech integration with the self-hosted API.</p></div><a class="btn light" href="tools.html">Browse tools ↗</a></div>
 <div class="suite-grid">
-<a class="suite-card" href="studio.html" data-product-link><div class="suite-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-7v10m5-15v20m5-15v10m4-7v4"/></svg></div><div class="suite-type">01 / AUDIO</div><h3>Audio Studio</h3><p>Transcribe recordings, edit approximate captions and export TXT, SRT or VTT on-device.</p><span class="suite-action">Open Studio <span aria-hidden="true">↗</span></span></a>
-<a class="suite-card" href="image-tools.html" data-product-link><div class="suite-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M5 19l6-6 3 3 3-4 3 3"/></svg></div><div class="suite-type">02 / MEDIA</div><h3>Image Lab</h3><p>Crop, resize and convert still JPG, PNG or WebP files directly in your browser.</p><span class="suite-action">Open Image Lab <span aria-hidden="true">↗</span></span></a>
-<a class="suite-card" href="developers.html" data-product-link><div class="suite-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg></div><div class="suite-type">03 / DEVELOPER</div><h3>Build with Boltz</h3><p>Self-hosted speech-to-text and text-to-speech documentation. Public API and billing are not activated.</p><span class="suite-action">Developer resources <span aria-hidden="true">↗</span></span></a>
+<a class="suite-card suite-feature" href="studio.html" data-product-link aria-labelledby="suite-studio-title" aria-describedby="suite-studio-description">
+<div class="suite-feature-body"><div class="suite-copy"><span class="suite-type">AUDIO → TEXT</span><h3 id="suite-studio-title">Audio Studio</h3><p id="suite-studio-description">Transcribe a recording, edit approximate captions and export TXT, SRT or VTT on-device.</p><div class="suite-footnote">Local speech recognition</div></div>
+<svg class="suite-art studio-art" aria-hidden="true" viewBox="0 0 168 132">
+<rect class="suite-art-back" x="12" y="10" width="144" height="112" rx="17"/>
+<rect class="suite-art-panel" x="23" y="22" width="122" height="48" rx="9"/>
+<path class="suite-art-muted" d="M31 46h106"/><path class="suite-art-accent" d="M34 43v6m8-10v14m8-20v26m8-16v6m8-14v22m8-26v30m8-21v12m8-16v20m8-7v-6m8-9v24m8-19v14m8-13v12m8-8v4"/>
+<rect class="suite-art-panel" x="23" y="80" width="122" height="30" rx="7"/>
+<path class="suite-art-ink" d="M34 88h49m-49 6h88m-88 6h32"/>
+<path class="suite-art-accent" d="M124 91v9m-4.5-4.5h9"/>
+</svg></div><span class="suite-action">Open Audio Studio <span aria-hidden="true">↗</span></span></a>
+<a class="suite-card suite-feature" href="image-tools.html" data-product-link aria-labelledby="suite-image-title" aria-describedby="suite-image-description">
+<div class="suite-feature-body"><div class="suite-copy"><span class="suite-type">PHOTO → FILE</span><h3 id="suite-image-title">Image Lab</h3><p id="suite-image-description">Crop, resize, compress and convert still JPG, PNG or WebP images locally.</p><div class="suite-footnote">No image uploads</div></div>
+<svg class="suite-art image-art" aria-hidden="true" viewBox="0 0 168 132">
+<rect class="suite-art-panel" x="19" y="17" width="115" height="86" rx="11" transform="rotate(-8 78 60)"/>
+<rect class="suite-art-back" x="33" y="28" width="116" height="91" rx="11"/>
+<rect class="suite-art-panel" x="43" y="38" width="96" height="70" rx="5"/>
+<path class="suite-art-muted" d="M46 98l28-26 16 15 21-24 25 35"/><circle class="suite-art-accent" cx="76" cy="55" r="6"/>
+<path class="suite-art-accent" d="M56 53v-9h9m53 0h9v9m0 41v9h-9m-53 0h-9v-9"/>
+<path class="suite-art-ink" d="M51 112h80"/>
+</svg></div><span class="suite-action">Open Image Lab <span aria-hidden="true">↗</span></span></a>
+<a class="suite-card suite-compact" href="audio-tools.html" data-product-link aria-labelledby="suite-audio-title" aria-describedby="suite-audio-description">
+<div class="suite-compact-body"><div class="suite-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-7v10m5-14v18m5-13v8m4-6v4M4 20h16M4 4h16"/></svg></div><div class="suite-copy"><span class="suite-type">AUDIO → WAV</span><h3 id="suite-audio-title">Audio Lab</h3><p id="suite-audio-description">Trim recordings, adjust gain or peak loudness, and export PCM WAV.</p></div></div><span class="suite-action">Open Audio Lab <span aria-hidden="true">↗</span></span></a>
+<a class="suite-card suite-compact" href="document-tools.html" data-product-link aria-labelledby="suite-document-title" aria-describedby="suite-document-description">
+<div class="suite-compact-body"><div class="suite-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h6"/></svg></div><div class="suite-copy"><span class="suite-type">IMAGES → PDF</span><h3 id="suite-document-title">Document Lab</h3><p id="suite-document-description">Arrange still images into a multipage PDF with your choice of size and margins.</p></div></div><span class="suite-action">Open Document Lab <span aria-hidden="true">↗</span></span></a>
+<a class="suite-card suite-compact" href="developers.html" data-product-link aria-labelledby="suite-dev-title" aria-describedby="suite-dev-description">
+<div class="suite-compact-body"><div class="suite-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg></div><div class="suite-copy"><span class="suite-type">SELF-HOSTED API</span><h3 id="suite-dev-title">Build with Boltz</h3><p id="suite-dev-description">Speech-to-text and text-to-speech docs. Public API and billing are not activated.</p></div></div><span class="suite-action">Developer resources <span aria-hidden="true">↗</span></span></a>
 </div></section>
 <section class="work wrap" id="features">
 <div class="intro"><span class="label">Speech cleanup</span><h2>Skip the “ums”.</h2><p>Pause or hesitate mid-sentence. Boltz removes common fillers as you finish. Pick Verbatim when every word matters.</p><a class="textlink" href="dictate.html">Open the editor ↗</a></div>
