@@ -1,0 +1,28 @@
+name: Developer API tests
+on:
+  pull_request:
+    paths:
+      - 'api/**'
+      - 'web/engine.js'
+      - 'web/tinyasr.wasm'
+      - 'scripts/models.sh'
+      - 'scripts/engine.sha256'
+      - '.github/workflows/api-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: ffmpeg -filters 2>&1 | grep flite
+      - run: bash scripts/models.sh
+      - run: node api/test.cjs
+      - run: node tests/clean.cjs
+      - run: node tests/engine.cjs

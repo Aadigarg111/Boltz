@@ -1,0 +1,13 @@
+{
+ "openapi":"3.1.0",
+ "info":{"title":"Boltz Developer API (local preview)","version":"0.5.0","description":"Private batch speech API. No live payment or streaming service."},
+ "servers":[{"url":"http://127.0.0.1:8787"}],
+ "security":[{"apiKey":[]}],
+ "components":{"securitySchemes":{"apiKey":{"type":"http","scheme":"bearer"}},"schemas":{"Error":{"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}}},
+ "paths":{
+  "/health":{"get":{"security":[],"responses":{"200":{"description":"Process up; inference checked per call"}}}},
+  "/v1/usage":{"get":{"responses":{"200":{"description":"Monthly UTC usage, limits, plan"},"401":{"description":"Invalid key"},"429":{"description":"Rate limit"}}}},
+  "/v1/transcribe":{"post":{"description":"Raw mono signed little-endian 16-bit PCM, 16kHz, <=15 seconds. Do not send WAV headers.","parameters":[{"name":"language","in":"query","schema":{"type":"string","enum":["en","ru","uk","hi","mr","ur"],"default":"en"}}],"requestBody":{"required":true,"content":{"application/octet-stream":{"schema":{"type":"string","format":"binary","maxLength":480000}}}},"responses":{"200":{"description":"Transcription","content":{"application/json":{"schema":{"type":"object","properties":{"text":{"type":"string"},"language":{"type":"string"},"audioSeconds":{"type":"number"}},"required":["text","language","audioSeconds"]}}}},"400":{"description":"Invalid input"},"401":{"description":"Invalid key"},"413":{"description":"Too large"},"415":{"description":"Wrong content type"},"429":{"description":"Quota or rate"},"503":{"description":"Unavailable or busy"}}}},
+  "/v1/speech":{"post":{"description":"Basic English Flite kal16 voice, mono 16kHz WAV response; not neural or streaming.","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"text":{"type":"string","minLength":1,"maxLength":1000}},"required":["text"]}}}},"responses":{"200":{"description":"WAV","content":{"audio/wav":{"schema":{"type":"string","format":"binary"}}}},"400":{"description":"Invalid input"},"401":{"description":"Invalid key"},"413":{"description":"Too large"},"415":{"description":"Wrong content type"},"429":{"description":"Quota or rate"},"503":{"description":"Unavailable or busy"}}}}
+ }
+}
