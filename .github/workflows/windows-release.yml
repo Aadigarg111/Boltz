@@ -1,0 +1,116 @@
+name: Windows preview release
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/windows-release.yml'
+      - 'desktop/package.json'
+      - 'desktop/setup.nsi'
+      - 'scripts/desktop.py'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the verified unsigned Windows preview on GitHub (default test-only)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: windows-preview-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          node --check desktop/main.cjs
+          node --check desktop/preload.cjs
+          node --check web/app.js
+          node tests/desktop-focus.cjs --windows-powershell
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build offline unsigned Windows installer and checksum
+        id: build
+        run: |
+          set -eu
+          version=$(python3 -c 'import json; print(json.load(open("desktop/package.json"))["version"])')
+          [[ "$version" == "0.3.1" ]] || { echo "This release workflow expects Windows preview 0.3.1"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          sudo apt-get update
+          sudo apt-get install -y nsis
+          bash scripts/models.sh
+          python3 scripts/runtime.py win32-x64
+          python3 scripts/desktop.py runtime out
+          test -s out/Boltz-Setup-x64.exe
+          cd out
+          sha256sum Boltz-Setup-x64.exe > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Boltz-Windows-0.3.1-UNSIGNED
+          path: |
+            out/Boltz-Setup-x64.exe
+            out/SHA256SUMS
+          if-no-files-found: error
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+  inspect:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Boltz-Windows-0.3.1-UNSIGNED
+      - name: Verify Windows metadata, checksum and unsigned status
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $file = Get-Item 'Boltz-Setup-x64.exe'
+          if ($file.VersionInfo.ProductVersion -ne '0.3.1' -or $file.VersionInfo.FileVersion -ne '0.3.1') {
+            throw 'Installer version does not match app version'
+          }
+          $expected = (Get-Content SHA256SUMS).Split(' ')[0]
+          if ((Get-FileHash $file.FullName -Algorithm SHA256).Hash -ne $expected) {
+            throw 'Installer checksum mismatch'
+          }
+          if ((Get-AuthenticodeSignature $file.FullName).Status -ne 'NotSigned') {
+            throw 'Unexpected signature state for unsigned preview'
+          }
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    needs: [build, inspect]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Boltz-Windows-0.3.1-UNSIGNED
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -eu
+          test "$VERSION" = "0.3.1"
+          sha256sum -c SHA256SUMS
+          tag="windows-v$VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to replace assets."
+            exit 1
+          fi
+          gh release create "$tag" Boltz-Setup-x64.exe SHA256SUMS --prerelease --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "Boltz for Windows $VERSION" --notes "Windows x64 unsigned offline preview. Fixes stale hotkey sessions and rechecks foreground before paste. Native PowerShell checks and package integrity pass; real desktop interaction still requires testing. Windows may display warnings or block installation. This release does not replace Android, macOS or Linux downloads."
