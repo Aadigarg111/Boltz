@@ -11,8 +11,19 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    outputs:
+      android: ${{ steps.scope.outputs.android }}
+      desktop: ${{ steps.scope.outputs.desktop }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Classify native packaging scope
+        id: scope
+        run: |
+          python3 tests/ci_scope_test.py
+          python3 scripts/ci_scope.py
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -29,7 +40,7 @@ jobs:
           name: Boltz-Web
           path: dist
   desktop:
-    if: "github.event_name != 'pull_request' && !contains(github.event.head_commit.message, '[android 0.4.0]') && !contains(github.event.head_commit.message, '[android 0.4.1]')"
+    if: github.event_name != 'pull_request' && needs.test.outputs.desktop != 'false'
     needs: test
     strategy:
       matrix:
@@ -57,6 +68,7 @@ jobs:
           path: out/Boltz-*
   android:
     needs: test
+    if: needs.test.outputs.android != 'false'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
