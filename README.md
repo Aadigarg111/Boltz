@@ -36,3 +36,6 @@ Browser tests use an English recording and a simulated Android JavaScript bridge
 ## Attribution
 
 See web/NOTICE.txt and the included license files for TinyASR, Silero VAD and Manrope. Desktop packages include Electron and Chromium license notices. Electron runtime archives come from the project's GitHub releases and are checked against scripts/electron.sha256.
+
+## Developer API preview (0.5)
+Run a local, authenticated speech-to-text and basic English text-to-speech service. See [developer API setup, tests, OpenAPI and provisional India pricing](api/README.md). This is a separate loopback-only prototype, not live billing or a publicly hosted API.
