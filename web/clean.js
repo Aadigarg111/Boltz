@@ -18,7 +18,7 @@ function clean(input,settings={}){
    if(!key.trim()||!v)continue
    const k=key.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
    if(s.replace(/[.!?।]$/,'').toLowerCase()===key.trim().toLowerCase())return v
-   s=s.replace(new RegExp('(^|[^\\\\p{L}\\\\p{M}\\\\p{N}])'+k+'(?![\\\\p{L}\\\\p{M}\\\\p{N}])','giu'),(_,prefix)=>prefix+v)
+   s=s.replace(new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])'+k+'(?![\\p{L}\\p{M}\\p{N}])','giu'),(_,prefix)=>prefix+v)
   }
  }
  if(style==='chat')return s.replace(/[.।]$/,'')

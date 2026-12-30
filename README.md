@@ -21,13 +21,13 @@ Use Polished, Casual, Bullet list or Verbatim. In Settings add replacements such
 
 ## Verify and build
 
-Run `bash scripts/models.sh` to download the pinned TinyASR models and verify every engine file. The web build hosts those packs on the same origin. Downloads point to the v0.2.0 GitHub release. SHA256SUMS inside that release identifies its exact binaries.
+Run `bash scripts/models.sh` to download the pinned TinyASR models and verify every engine file. The web build hosts those packs on the same origin. Downloads point to the latest GitHub release. SHA256SUMS inside that release identifies its exact binaries.
 
 1. With Node 24, run `node tests/clean.cjs`, `node tests/engine.cjs` and `node tests/fast.cjs`. The latter two initialize each bundled language and check that silence produces no text. Run `sha256sum -c scripts/engine.sha256` from this directory. To repeat the optional English speech test, supply a mono, little-endian, signed 16-bit 16 kHz raw PCM rendition of whisper.cpp's jfk.wav as an argument to tests/fast.cjs or tests/bench.cjs. The test clip is not included.
 2. Run `bash scripts/site.sh dist` for static hosting. For localhost testing use `python3 -m http.server 8080 -d dist`. For an updated shell bump the cache key in web/sw.js.
 3. For desktop, start from a clean runtime directory. Use `python3 scripts/runtime.py win32-x64` followed by `python3 scripts/desktop.py runtime out`. Requires Python 3, curl, unzip and NSIS on Linux. Other runtime targets are linux-x64, darwin-arm64 and darwin-x64. Build macOS on a Mac for local codesign. Use a current supported Electron build and regenerate the checksums before a public release.
 4. For Android use JDK 17, Android SDK platform 35 and build tools 35.0.0, with ANDROID_HOME set. Run `bash scripts/android.sh`. Supply BOLTZ_KEY and BOLTZ_PASS via a secure build environment to reuse a signing key. Otherwise the script generates an ephemeral preview key.
-5. The GitHub workflow tests and builds preview artifacts on main and the preview branch. The v0.2.0 release job runs only on the designated release commit to main. Vercel runs the static site build.
+5. The GitHub workflow tests and builds preview artifacts on main and the preview branch. The v0.2.1 release job runs only on the designated release commit to main. Vercel runs the static site build.
 
 ## Verification limits
 
