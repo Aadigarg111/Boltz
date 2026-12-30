@@ -47,4 +47,20 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../desktop/main.cjs'),'u
  assert.match(await handlers.paste(event,'correct window',third),/Paste requested/)
  assert.equal(copies.at(-1),'correct window')
  console.log('Desktop focus regression: starts, finishing, stale session, native focus change and valid paste passed.')
+ if(process.argv.includes('--windows-powershell')){
+  assert.equal(process.platform,'win32','native PowerShell test requires Windows')
+  const {execFileSync}=require('node:child_process')
+  const ps=path.join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe')
+  const run=(script,env=process.env)=>execFileSync(ps,['-NoProfile','-NonInteractive','-Command',script],{encoding:'utf8',env,windowsHide:true,timeout:30000}).trim()
+  // Parse the exact generated scripts without running any keystroke/paste.
+  for(const script of new Set(scripts)){
+   const result=run("$tokens=$null; $errors=$null; [void][System.Management.Automation.Language.Parser]::ParseInput($env:BOLTZ_TEST_SCRIPT,[ref]$tokens,[ref]$errors); if ($errors.Count -gt 0) { $errors | Write-Error; exit 1 }; 'PARSED'",{...process.env,BOLTZ_TEST_SCRIPT:script})
+   assert.equal(result,'PARSED')
+  }
+  // Runner can have no visible foreground window; zero is a valid result.
+  const focusScript=scripts.find(s=>!s.includes('BOLTZ_PASTE_REQUESTED'))
+  assert.ok(focusScript)
+  assert.match(run(focusScript),/^-?[0-9]+$/)
+  console.log('Native Windows PowerShell AST and read-only foreground lookup passed.')
+ }
 })().catch(e=>{console.error(e);process.exitCode=1})

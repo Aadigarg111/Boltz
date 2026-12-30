@@ -1,0 +1,72 @@
+name: Desktop focus regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - 'web/app.js'
+      - 'tests/desktop-focus.cjs'
+      - 'scripts/desktop.py'
+      - 'scripts/runtime.py'
+      - 'scripts/stage.py'
+      - 'scripts/models.sh'
+      - 'scripts/*.sha256'
+      - '.github/workflows/desktop-focus.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - 'web/app.js'
+      - 'tests/desktop-focus.cjs'
+      - 'scripts/desktop.py'
+      - 'scripts/runtime.py'
+      - 'scripts/stage.py'
+      - 'scripts/models.sh'
+      - 'scripts/*.sha256'
+      - '.github/workflows/desktop-focus.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-native:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test desktop session races and native PowerShell syntax
+        run: |
+          node --check desktop/main.cjs
+          node --check desktop/preload.cjs
+          node --check web/app.js
+          node tests/desktop-focus.cjs --windows-powershell
+  windows-preview-package:
+    # Main's regular preview workflow already cross-compiles Windows.
+    if: github.event_name != 'push'
+    needs: windows-native
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build unsigned offline Windows preview installer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis
+          bash scripts/models.sh
+          python3 scripts/runtime.py win32-x64
+          python3 scripts/desktop.py runtime out
+          test -s out/Boltz-Setup-x64.exe
+          sha256sum out/Boltz-Setup-x64.exe > out/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Boltz-Windows-UNSIGNED-FOCUS-PREVIEW
+          path: |
+            out/Boltz-Setup-x64.exe
+            out/SHA256SUMS
+          if-no-files-found: error
