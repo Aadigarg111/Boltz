@@ -28,7 +28,7 @@ app.whenReady().then(async()=>{
  })
  session.defaultSession.setPermissionRequestHandler((wc,perm,cb,details)=>cb(wc===win?.webContents&&wc.getURL().startsWith(base)&&perm==='media'&&!details.mediaTypes?.includes('video')))
  session.defaultSession.setPermissionCheckHandler((wc,perm,origin)=>perm==='media'&&origin.startsWith('boltz://app'))
- win=new BrowserWindow({width:760,height:780,minWidth:360,minHeight:510,backgroundColor:'#f7f6ff',icon:path.join(__dirname,'web/icon.png'),autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,backgroundThrottling:false}})
+ win=new BrowserWindow({width:760,height:780,minWidth:360,minHeight:510,backgroundColor:'#090a11',icon:path.join(__dirname,'web/icon.png'),autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,backgroundThrottling:false}})
  win.webContents.on('will-navigate',e=>e.preventDefault());win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
  indicator=new BrowserWindow({show:false,width:200,height:48,frame:false,alwaysOnTop:true,focusable:false,skipTaskbar:true,resizable:false,backgroundColor:'#1f1936',webPreferences:{sandbox:true}})
  indicator.setIgnoreMouseEvents(true)

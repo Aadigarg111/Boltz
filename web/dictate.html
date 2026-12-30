@@ -1,12 +1,20 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Boltz · Dictate</title><link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="app.css"></head>
-<body><main>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090a11"><title>Boltz · Dictate</title><link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="app.css"></head>
+<body><script>if(location.search==='?bubble'){document.body.className='bubble';document.documentElement.style.background='transparent'}</script><main>
 <header><a id="home" href="./"><img src="icon.svg" width="36" alt="">Boltz</a><button id="showHistory">History</button><button id="gear">Settings</button></header>
+<section id="floatSetup" hidden>
+<div><b>Floating microphone</b><p id="floatState">Keep your current keyboard.</p></div>
+<button id="configure">Set up</button></section>
 <section class="controls"><select aria-label="Dictation language" id="language"><option value="en">English</option><option value="hinglish">Hinglish · Beta</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option><option value="ur">اردو</option><option value="ru">Русский</option><option value="uk">Українська</option></select><select id="style" aria-label="Writing style"><option value="clean">Polished</option><option value="chat">Casual</option><option value="list">Bullet list</option><option value="raw">Verbatim</option></select></section>
 <section class="paper"><textarea id="out" dir="auto" placeholder="Your words will appear here as you speak." aria-label="Transcript"></textarea>
-<footer><button id="erase">Clear</button><button id="format">Clean up</button><button id="copy">Copy</button></footer></section>
+<div id="counts" aria-live="off">0 words · 0 characters</div><footer><button id="erase">Clear</button><button id="format">Clean up</button><button id="export">Save .txt</button><button id="copy">Copy</button></footer></section>
 <div id="status" role="status">Preparing TinyASR…</div>
-<div class="actions"><button id="cancel" hidden>Cancel</button><button class="primary" id="mic" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3"/></svg><span>Start dictation</span></button><button id="other" hidden>Switch keyboard</button><button id="backspace" hidden>⌫</button></div>
+<div class="actions"><button id="cancel" hidden>Cancel</button><div id="meter" hidden aria-hidden="true"></div><time id="elapsed" hidden>0:00</time><button class="primary" id="mic" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3"/></svg><svg class="tick" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span>Start dictation</span></button><button id="other" hidden>Switch keyboard</button><button id="backspace" hidden>⌫</button></div>
 <p id="hint">Tap once to start, then tap again to finish.</p><button id="enable" hidden>Set up voice keyboard</button>
+<dialog id="guide"><h2>Keep your keyboard</h2>
+<p>Allow microphone access, then open Accessibility and choose <strong>Boltz floating mic</strong> under downloaded apps.</p>
+<p>Accessibility gives Boltz access to screen content and permission to type. Boltz checks keyboard bounds and editor details, without reading your messages. It skips fields marked as passwords.</p>
+<p>Tap the mic to record locally. Tap ✓ to insert or × to discard. Disable the service in Accessibility to remove it.</p>
+<div class="buttons"><button id="later">Close</button><button id="openSettings">Open Accessibility</button></div></dialog>
 <dialog id="panel"><form method="dialog"><button>Done</button></form><h2>Settings</h2><label><input type="checkbox" id="filler" checked> Remove fillers like “um” and “uh”</label><label><input type="checkbox" id="commands" checked> Spoken punctuation and line breaks</label>
 <p>Say “new line”, “new paragraph”, “comma”, “full stop”, “question mark”, “exclamation mark” or “bullet point”.</p>
 <label><input type="checkbox" id="remember"> Save the last 30 transcripts on this device</label>

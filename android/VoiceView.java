@@ -8,10 +8,17 @@ import android.provider.Settings;
 import java.io.*;
 public final class VoiceView extends WebView {
   private final VoiceKeyboard keyboard;
+  private final FloatingMic floating;
+  private volatile long session = -1;
+  private volatile boolean disposed;
   private volatile AudioRecord recorder;
   private volatile InputConnection target;
   VoiceView(Context c, VoiceKeyboard k){
-    super(c);keyboard=k;
+    this(c,k,null);
+  }
+  VoiceView(Context c, VoiceKeyboard k, FloatingMic service){
+    super(c);keyboard=k;floating=service;
+    setBackgroundColor(service==null?0xFF090A12:0);
     WebSettings s=getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
     s.setAllowContentAccess(false);s.setAllowFileAccess(false);
     setWebViewClient(new WebViewClient(){
@@ -27,15 +34,17 @@ public final class VoiceView extends WebView {
       }
     });
     addJavascriptInterface(new Bridge(),"Voice");
-    loadUrl("https://app.boltz.invalid/dictate.html"+(k==null?"":"?keyboard"));
+    loadUrl("https://app.boltz.invalid/dictate.html"+(service!=null?"?bubble":k==null?"":"?keyboard"));
   }
-  void send(String code){post(()->evaluateJavascript(code,null));}
+  void send(String code){new android.os.Handler(android.os.Looper.getMainLooper()).post(()->{if(!disposed)evaluateJavascript(code,null);});}
+  synchronized void dispose(){disposed=true;stop();destroy();}
   synchronized void stop(){
     AudioRecord a=recorder;recorder=null;
     if(a!=null){try{a.stop();}catch(Exception ignored){}a.release();}
   }
   synchronized boolean record(){
-    if(recorder!=null||getContext().checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=0)return false;
+    if(disposed||recorder!=null||getContext().checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=0)return false;
+    if(floating!=null && (session=floating.captureSession())<0)return false;
     if(keyboard!=null){
       if(!keyboard.active)return false;
       target=keyboard.getCurrentInputConnection();if(target==null)return false;
@@ -63,12 +72,24 @@ public final class VoiceView extends WebView {
     @JavascriptInterface public boolean start(){return record();}
     @JavascriptInterface public void stop(){VoiceView.this.stop();}
     @JavascriptInterface public boolean insert(String t){
+      if(floating!=null){floating.insert(session,t);return true;}
       InputConnection captured=target;
       if(keyboard==null||!keyboard.active||captured==null||keyboard.getCurrentInputConnection()!=captured)return false;
       post(()->{if(keyboard.active&&captured==keyboard.getCurrentInputConnection())captured.commitText(t,1);});
       return true;
     }
     @JavascriptInterface public void copy(String t){post(()->getContext().getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Boltz",t)));}
+    @JavascriptInterface public void expand(boolean active){if(floating!=null)floating.expand(active);}
+    @JavascriptInterface public void notice(String t){if(floating!=null)floating.message(t);}
+    @JavascriptInterface public boolean supportsBubble(){return android.os.Build.VERSION.SDK_INT>=33;}
+    @JavascriptInterface public boolean enabled(){
+      String list=Settings.Secure.getString(getContext().getContentResolver(),Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+      return list!=null && list.contains(getContext().getPackageName()+"/in.boltzvoice.ime.FloatingMic");
+    }
+    @JavascriptInterface public void floatingSetup(){
+      if(keyboard==null && floating==null && supportsBubble())
+        post(()->getContext().startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
+    }
     @JavascriptInterface public void setup(){post(()->getContext().startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));}
     @JavascriptInterface public void switchKeyboard(){post(()->getContext().getSystemService(InputMethodManager.class).showInputMethodPicker());}
     @JavascriptInterface public void remove(){post(()->{if(keyboard!=null&&keyboard.getCurrentInputConnection()!=null)keyboard.getCurrentInputConnection().deleteSurroundingText(1,0);});}

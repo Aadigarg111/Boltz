@@ -11,6 +11,7 @@ public final class MainActivity extends Activity {
     if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=0)
       requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},11);
   }
+  @Override public void onResume(){super.onResume();view.send("window.checkFloating?.()");}
   @Override public void onPause(){view.stop();view.send("stop(true)");super.onPause();}
-  @Override public void onDestroy(){view.stop();view.destroy();super.onDestroy();}
+  @Override public void onDestroy(){view.dispose();super.onDestroy();}
 }

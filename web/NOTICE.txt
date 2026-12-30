@@ -1,4 +1,4 @@
-Boltz 0.1 preview
+Boltz 0.2 preview
 TinyASR WASM (standard and relaxed SIMD), TinyPar and TinyASR English / Hindi language models, unmodified, from https://github.com/dkaraush/tinyasr and https://dkaraush.github.io/tinyasr/ under Apache 2.0. See TinyASR-LICENSE.txt. The JavaScript interface in engine.js is an adaptation of the project's browser example.
 Silero VAD from https://github.com/snakers4/silero-vad under MIT. See Silero-LICENSE.txt.
 Manrope variable Latin from Fontsource, Open Font License 1.1. See Manrope-LICENSE.txt.

@@ -7,7 +7,7 @@ public final class VoiceKeyboard extends InputMethodService {
   private VoiceView view;
   volatile boolean active;
   @Override public View onCreateInputView(){
-    if(view!=null){view.stop();view.destroy();}
+    if(view!=null){view.dispose();}
     FrameLayout frame=new FrameLayout(this);
     view=new VoiceView(this,this);
     frame.addView(view,new FrameLayout.LayoutParams(-1,Math.round(227*getResources().getDisplayMetrics().density)));
@@ -24,5 +24,5 @@ public final class VoiceKeyboard extends InputMethodService {
     active=false;if(view!=null){view.stop();view.send("window.keyboardHidden?.()");}
     super.onFinishInputView(finishing);
   }
-  @Override public void onDestroy(){if(view!=null){view.stop();view.destroy();}super.onDestroy();}
+  @Override public void onDestroy(){if(view!=null){view.dispose();}super.onDestroy();}
 }
