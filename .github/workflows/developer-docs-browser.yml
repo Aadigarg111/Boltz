@@ -1,0 +1,29 @@
+name: Developer documentation browser tests
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'web/developers.*'
+      - 'tests/developers-browser.cjs'
+      - '.github/workflows/developer-docs-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --no-package-lock playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - name: Stage static files using the same top-level web copy operation as the site build
+        run: |
+          mkdir -p dist
+          find web -maxdepth 1 -type f -exec cp {} dist/ \;
+      - run: node tests/developers-browser.cjs dist
