@@ -108,3 +108,55 @@ h2{font-size:42px}p{font-size:16px}.lab{padding:15px}.tabs button,#cards button{
 }
 @media(max-width:355px){.cta .btn{padding-inline:8px;font-size:12px}.btn.small{padding-inline:9px;font-size:12px}#wave i{width:1.6px}}
 .sample,#copySample,#copySample:hover{color:#281509;text-shadow:none}.sample{justify-content:space-between}.pitch p{color:#b8b7b1}h1{word-spacing:.035em}h1 em{padding-left:.04em}.playcircle{transition:transform .15s}.playing .playcircle{transform:translateY(3px);box-shadow:none}.example:has(.playing) #rec{animation:blink 1s infinite alternate}@keyframes blink{to{opacity:.55}}
+
+/* Landing refinement: restrained graphite hardware, warm orange accent, usable compact screens. */
+:root{--bg:#10100f;--muted:#b9b7b0;--iris:#ff7839;--aqua:#ff7839}
+.skip-link{position:fixed;top:8px;left:8px;padding:10px 16px;background:#faf6ed;color:#15120d;border-radius:8px;z-index:9;transform:translateY(-180%)}
+.skip-link:focus{transform:none}
+#main-content:focus{outline:none}
+.hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6%;min-height:clamp(520px,68vh,760px)}
+.pitch,.example,.intro,.lab,.phone,#platforms{min-width:0}
+.tag i{border-radius:50%;box-shadow:0 0 12px #ff78397a}
+.example{color:#f4f0e8;background:linear-gradient(148deg,#383631,#242421 55%,#1a1917);border:1px solid #ffbb8b5e;box-shadow:inset 0 1px 2px #ffffff28,inset 0 -3px 3px #0008,0 5px #0c0c0b,0 30px 64px #0009,0 0 44px #ff682518;transform:rotate(2deg);border-radius:28px}
+.example .badge svg{color:var(--iris)}
+.grill{background:radial-gradient(circle,#0d0d0b 1.6px,#57534a 2px,transparent 2.8px) 0 0/9px 9px}
+.glass{background:linear-gradient(135deg,#181816,#0b0b0a 68%);border:1px solid #ffffff12;box-shadow:inset 0 2px 7px #000a,0 1px #fff1}
+.sample{color:#f4f0e8;border-color:#ffffff29;overflow-wrap:anywhere;text-align:left}
+#copySample,#copySample:hover{color:#d8d5cb}
+#copySample:hover{background:#ffffff12;border-radius:8px}
+.bottom{color:#b8b5ac}.slots{background:repeating-linear-gradient(90deg,#b9b2a455 0 3px,transparent 3px 6px)}
+#wave{min-width:0;overflow:hidden;gap:1px}#wave i{flex:1;max-width:3px;min-width:1px}
+.lab{border-radius:20px;background:linear-gradient(145deg,#22221e,#171715);box-shadow:0 20px 48px #0003}
+.lab textarea{min-height:96px}
+.mobileFeature{border-radius:24px;background:radial-gradient(ellipse at 28% 90%,#ff783914,transparent 65%),#1a1917}
+.floating{max-width:calc(100% - 24px);gap:7px}
+#platforms a{min-height:60px;border-radius:8px}
+#platforms a:hover{background:#ff78390d}
+#cards button,.tabs button{min-height:44px;padding-inline:16px}
+.tabs [aria-pressed=true],#cards [aria-pressed=true]{color:#15110d}
+nav a{min-height:44px;display:flex;align-items:center}
+#play:focus-visible,#copySample:focus-visible{outline-color:#ffc4a6}
+@media(max-width:900px){
+.hero{gap:5%;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:auto;padding-block:65px}
+.cta{flex-wrap:wrap}
+.cta .btn{flex:1;min-width:136px}
+}
+@media(max-width:760px){
+.hero{display:flex;gap:36px;padding-block:42px 44px}
+.example{transform:none;width:100%;max-width:440px;margin-inline:auto}
+h1{font-size:clamp(44px,12vw,72px);overflow-wrap:normal}
+.cta .btn{min-height:52px;flex:1;min-width:130px}
+.work{padding-block:64px;gap:28px}
+#cards button,.tabs button{padding-inline:12px}
+}
+@media(max-width:380px){
+.wrap{width:calc(100% - 32px)}
+header{gap:8px}
+header .logo{font-size:23px}
+header .btn.small{padding-inline:9px;font-size:12px}
+.cta{display:grid;grid-template-columns:1fr}
+.cta .btn{width:100%}
+.trust span{font-size:11px;gap:6px}
+.floating{padding-left:10px}
+}
+@media(prefers-reduced-motion:reduce){.example,.btn:hover{transform:none}}
