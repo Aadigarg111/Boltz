@@ -1,0 +1,82 @@
+name: Android stable signing
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the verified APK as a GitHub release (false = test artifact only)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main'
+    environment: android-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Validate version and prepare pinned SDK
+        id: version
+        shell: bash
+        run: |
+          set -eu
+          version=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' android/AndroidManifest.xml)
+          code=$(sed -n 's/.*android:versionCode="\([0-9]*\)".*/\1/p' android/AndroidManifest.xml)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$code" =~ ^[0-9]+$ && "$code" -gt 6 ]] || { echo 'Use a new Android versionCode above 6 and a numeric versionName.' >&2; exit 1; }
+          [[ "$version" != 0.4.1 ]] || exit 1
+          echo "tag=android-v$version" >> "$GITHUB_OUTPUT"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          bash tests/android-signing.sh
+          bash scripts/models.sh
+      - name: Sign and verify with owner-controlled key
+        shell: bash
+        env:
+          BOLTZ_KEYSTORE_B64: ${{ secrets.BOLTZ_KEYSTORE_B64 }}
+          BOLTZ_PASS: ${{ secrets.BOLTZ_PASS }}
+          BOLTZ_CERT_SHA256: ${{ vars.BOLTZ_CERT_SHA256 }}
+          BOLTZ_REQUIRE_SIGNING: '1'
+        run: |
+          set -eu
+          set +x
+          umask 077
+          [ -n "${BOLTZ_KEYSTORE_B64:-}" ] && [ -n "${BOLTZ_PASS:-}" ] && [ -n "${BOLTZ_CERT_SHA256:-}" ] || { echo 'Protected Android signing configuration is incomplete.' >&2; exit 1; }
+          keydir=$(mktemp -d)
+          trap 'rm -rf -- "$keydir"' EXIT
+          export BOLTZ_KEY="$keydir/boltz.p12"
+          printf '%s' "$BOLTZ_KEYSTORE_B64" | base64 --decode > "$BOLTZ_KEY" 2>/dev/null || { echo 'Invalid keystore encoding.' >&2; exit 1; }
+          unset BOLTZ_KEYSTORE_B64
+          bash scripts/android.sh "$PWD/Boltz-Android.apk"
+          unset BOLTZ_PASS
+          sha256sum Boltz-Android.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Boltz-Android-STABLE-SIGNED
+          path: |
+            Boltz-Android.apk
+            SHA256SUMS
+    outputs:
+      release_tag: ${{ steps.version.outputs.tag }}
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.publish
+    environment: android-release
+    needs: sign
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Boltz-Android-STABLE-SIGNED
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.sign.outputs.release_tag }}
+        run: |
+          set -eu
+          sha256sum -c SHA256SUMS
+          gh release create "$RELEASE_TAG" Boltz-Android.apk SHA256SUMS --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "Boltz Android ${RELEASE_TAG#android-v}" --notes "Signed using the persistent Boltz Android release key. Older ephemeral previews still require a one-time migration. Physical-device validation is separate."
