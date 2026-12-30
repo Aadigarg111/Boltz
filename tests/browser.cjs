@@ -41,6 +41,14 @@ const server=http.createServer(async(req,res)=>{
     assert(m.cta.every(x=>x.x>=-1&&x.r<=m.viewport+1&&x.h>=44),'CTA clipped or too small at '+width);
     assert.equal(m.links.length,6);
     assert(m.links.every(x=>x?.startsWith('https://github.com/Aadigarg111/Boltz/releases/download/')),'Bad release link');
+    assert.equal(await page.locator('#nav a[href="tools.html"]').count(),1);
+    assert.equal(await page.locator('#nav a[href="developers.html"]').count(),1);
+    assert.equal(await page.locator('.cta a[href="dictate.html"]').count(),1);
+    assert.deepEqual(await page.locator('[data-product-link]').evaluateAll(els=>els.map(e=>e.getAttribute('href'))),['studio.html','image-tools.html','developers.html']);
+    for(const [file,title] of [['tools.html','Tools — Boltz'],['studio.html','Boltz Studio · Local transcription'],['image-tools.html','Boltz Image Lab · Private image tools'],['developers.html','Developers — Boltz']]){
+      const res=await page.request.get(base+'/'+file);assert.equal(res.status(),200,'Missing real tool '+file);
+      assert((await res.text()).includes('<title>'+title+'</title>'),'Wrong page '+file);
+    }
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(()=>document.activeElement.className),'skip-link','Skip navigation should be first');
     await page.keyboard.press('Enter');
@@ -50,11 +58,15 @@ const server=http.createServer(async(req,res)=>{
     await page.locator('#cards button').nth(2).click();
     assert.equal(await page.locator('#tryLanguage').getAttribute('href'),'dictate.html?lang=hinglish');
     assert.equal(await page.locator('#cards button').nth(2).getAttribute('aria-pressed'),'true');
-    if(width<=820){
+    if(width<=980){
      await page.locator('#menu').click();
      assert.equal(await page.locator('#menu').getAttribute('aria-expanded'),'true');
+     assert(await page.locator('#nav a[href="tools.html"]').isVisible());assert(await page.locator('#nav a[href="developers.html"]').isVisible());
      await page.locator('#menu').click();
      assert.equal(await page.locator('#menu').getAttribute('aria-expanded'),'false');
+     if(width===390){await page.locator('#menu').click();await page.locator('#nav a[href="tools.html"]').click();await page.waitForURL(base+'/tools.html');assert.equal(await page.title(),'Tools — Boltz');await page.goBack();}
+    }else{
+     assert(await page.locator('#nav a[href="tools.html"]').isVisible());assert(await page.locator('#nav a[href="developers.html"]').isVisible());
     }
     if(width===1280){
      await page.locator('#play').click();
@@ -63,7 +75,7 @@ const server=http.createServer(async(req,res)=>{
      assert.equal(await page.locator('#dictation').textContent(),'Let’s meet at five for coffee.');
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS landing viewport '+width+'px; downloads, interactive examples, keyboard navigation');
+    console.log('PASS landing viewport '+width+'px; downloads, interactive examples, real product links, keyboard navigation');
    } finally { await context.close(); }
   }
   const {page,context,errors}=await pageFor(390);

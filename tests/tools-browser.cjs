@@ -6,7 +6,7 @@ const server=http.createServer(async(req,res)=>{try{
  if(!file.startsWith(dist+path.sep)){res.writeHead(403).end();return;}
  const data=await fs.readFile(file);res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});res.end(data);
 }catch {res.writeHead(404).end();}});
-const planned=[['studio.html','Boltz Studio · Local transcription'],['image-tools.html','Boltz Image Lab · Private image tools'],['developers.html','Developers — Boltz']];
+const planned=[['studio.html','Boltz Studio · Local transcription'],['image-tools.html','Boltz Image Lab · Private image tools'],['developers.html','Developers — Boltz'],['audio-tools.html','Boltz Audio Lab · Private audio tools'],['document-tools.html','Boltz Document Lab · Images to PDF']];
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch();
@@ -17,7 +17,7 @@ const planned=[['studio.html','Boltz Studio · Local transcription'],['image-too
    try{
     await p.goto(base+'/tools.html',{waitUntil:'load'});
     await p.waitForFunction(()=>![...document.querySelectorAll('.readiness')].some(e=>e.textContent==='CHECKING'));
-    assert.equal(await p.locator('#cards .card').count(),4);
+    assert.equal(await p.locator('#cards .card').count(),6);
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'Horizontal overflow at '+width);
     const ready=[...await p.locator('#cards .card[data-ready=true]').all()];
     let expected=1;
@@ -30,9 +30,9 @@ const planned=[['studio.html','Boltz Studio · Local transcription'],['image-too
     }
     assert.equal(ready.length,expected);
     await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement.className),'skip');await p.keyboard.press('Enter');assert.equal(await p.evaluate(()=>document.activeElement.id),'main');
-    await p.locator('[data-filter=media]').click();assert.equal(await p.locator('#cards .card:visible').count(),1);
+    await p.locator('[data-filter=media]').click();assert.equal(await p.locator('#cards .card:visible').count(),2);await p.locator('[data-filter=documents]').click();assert.equal(await p.locator('#cards .card:visible h3').textContent(),'Document Lab');
     await p.locator('#query').fill('definitely nonexistent');assert.equal(await p.locator('#empty').isVisible(),true);
-    await p.locator('#reset').click();assert.equal(await p.locator('#cards .card:visible').count(),4);
+    await p.locator('#reset').click();assert.equal(await p.locator('#cards .card:visible').count(),6);
     await p.locator('#query').fill('hinglish');assert.equal(await p.locator('#cards .card:visible h3').textContent(),'Live dictation');
     await p.locator('#query').fill('');await p.locator('#available').check();assert.equal(await p.locator('#cards .card:visible').count(),expected);
     assert.equal(await p.locator('#cards .featured a.open').getAttribute('href'),'dictate.html');

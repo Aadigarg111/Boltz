@@ -7,6 +7,8 @@ on:
       - 'web/studio.html'
       - 'web/image-tools.html'
       - 'web/developers.html'
+      - 'web/audio-tools.html'
+      - 'web/document-tools.html'
       - 'tests/tools-browser.cjs'
       - '.github/workflows/tools-browser.yml'
   workflow_dispatch:

@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111110">
-<meta name="description" content="Boltz turns speech into clean text on your device. Dictate in English, Hindi, Marathi, Urdu, Russian, Ukrainian and experimental Roman Hinglish.">
+<meta name="description" content="Boltz is a local-first toolkit for voice typing, audio transcription, image tools and self-hosted speech API resources.">
 <title>Boltz — Private voice typing</title><link rel="icon" href="icon.svg"><link rel="preload" href="font.woff2" as="font" crossorigin><link rel="stylesheet" href="landing.css">
 </head>
 <body id="top">
@@ -12,7 +12,7 @@
 <symbol id="brand" viewBox="0 0 40 40"><path d="M3 17v7m8-16v24M20 3v34m9-27v19m8-13v7" stroke-width="4.7"/></symbol>
 <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M15 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1"/></symbol>
 </defs></svg>
-<a class="skip-link" href="#main-content">Skip to content</a><header class="wrap"><a class="logo" href="#top"><svg aria-hidden="true"><use href="#brand"/></svg>Boltz</a><nav id="nav" aria-label="Main navigation"><a href="#features">Features</a><a href="#languages">Languages</a><a href="#downloads">Download</a><a href="#faq">FAQ</a></nav><a class="btn dark small" href="dictate.html">Open editor <svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a><button id="menu" aria-label="Toggle menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button></header>
+<a class="skip-link" href="#main-content">Skip to content</a><header class="wrap"><a class="logo" href="#top"><svg aria-hidden="true"><use href="#brand"/></svg>Boltz</a><nav id="nav" aria-label="Main navigation"><a href="tools.html">Tools</a><a href="developers.html">Developers</a><a href="#features">Features</a><a href="#downloads">Download</a><a href="#faq">FAQ</a></nav><a class="btn dark small" href="dictate.html">Open editor <svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a><button id="menu" aria-label="Toggle menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button></header>
 <main id="main-content" tabindex="-1">
 <section class="hero wrap">
 
@@ -20,7 +20,7 @@
 <div class="tag"><i></i> Voice typing / Early preview</div>
 <h1>Write at the<br>speed of <em>talk.</em></h1>
 <p>Speak in English, Hindi or Hinglish. Watch your words appear as you talk, with offline recognition after the first language-pack download.</p>
-<div class="cta"><a class="btn violet" href="#downloads"><svg><use href="#get"/></svg>Download Boltz</a><a class="btn light" href="dictate.html"><svg><use href="#mic"/></svg>Try in browser</a></div>
+<div class="cta"><a class="btn violet" href="#downloads"><svg><use href="#get"/></svg>Download Boltz</a><a class="btn light" href="dictate.html"><svg><use href="#mic"/></svg>Try in browser</a></div><a class="hero-tools textlink" href="tools.html">Explore all Boltz tools <span aria-hidden="true">↗</span></a>
 </div>
 <div class="example" aria-label="Illustrative sample dictation">
 <div class="hardware"><div class="badge"><svg><use href="#brand"/></svg> Boltz</div><div class="grill"></div></div>
@@ -33,6 +33,13 @@
 <div class="trust wrap"><span><svg viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 11l3 3 5-5"/></svg>Local speech processing</span>
 <span><svg viewBox="0 0 24 24"><path d="M2 2l20 20M3 9l1-1m4-3q7-2 14 4M6 13q3-3 6-3m4 1 2 2m-9 4q3-3 6 0m-3 3v.2"/></svg>Offline after setup</span>
 <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>6 languages + Hinglish</span></div>
+<section class="suite wrap" id="toolkit" aria-labelledby="suite-title">
+<div class="suite-head"><div><span class="label">More ways to work</span><h2 id="suite-title">Your private workspace.</h2><p>Beyond dictation, process audio and images locally or explore the self-hosted speech API.</p></div><a class="btn light" href="tools.html">Browse tools ↗</a></div>
+<div class="suite-grid">
+<a class="suite-card" href="studio.html" data-product-link><div class="suite-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-7v10m5-15v20m5-15v10m4-7v4"/></svg></div><div class="suite-type">01 / AUDIO</div><h3>Audio Studio</h3><p>Transcribe recordings, edit approximate captions and export TXT, SRT or VTT on-device.</p><span class="suite-action">Open Studio <span aria-hidden="true">↗</span></span></a>
+<a class="suite-card" href="image-tools.html" data-product-link><div class="suite-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M5 19l6-6 3 3 3-4 3 3"/></svg></div><div class="suite-type">02 / MEDIA</div><h3>Image Lab</h3><p>Crop, resize and convert still JPG, PNG or WebP files directly in your browser.</p><span class="suite-action">Open Image Lab <span aria-hidden="true">↗</span></span></a>
+<a class="suite-card" href="developers.html" data-product-link><div class="suite-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg></div><div class="suite-type">03 / DEVELOPER</div><h3>Build with Boltz</h3><p>Self-hosted speech-to-text and text-to-speech documentation. Public API and billing are not activated.</p><span class="suite-action">Developer resources <span aria-hidden="true">↗</span></span></a>
+</div></section>
 <section class="work wrap" id="features">
 <div class="intro"><span class="label">Speech cleanup</span><h2>Skip the “ums”.</h2><p>Pause or hesitate mid-sentence. Boltz removes common fillers as you finish. Pick Verbatim when every word matters.</p><a class="textlink" href="dictate.html">Open the editor ↗</a></div>
 <div class="lab"><div class="tabs"><button aria-pressed="true" data-example="0">Message</button><button aria-pressed="false" data-example="1">Hinglish</button><button aria-pressed="false" data-example="2">List</button></div>
@@ -62,5 +69,5 @@
 <details><summary>Can I add my own words and shortcuts?</summary><p>Yes. In Settings, type “git hub=GitHub” in Dictionary, or add a phrase like “my sign off=Thanks, Aadi” to Snippets. You can also say “new line”, “question mark” and “comma”.</p></details>
 <details><summary>What works on iPhone and iPad?</summary><p>Dictate inside the web editor and copy your text into another app. This preview does not include a system-wide iOS keyboard. Use a current Safari version with WebAssembly SIMD and microphone support.</p></details>
 </section>
-</main><footer class="wrap"><a class="logo" href="#top"><svg><use href="#brand"/></svg>Boltz</a><a href="https://github.com/Aadigarg111/Boltz">GitHub ↗</a><a href="NOTICE.txt">Credits &amp; licenses</a></footer>
+</main><footer class="wrap"><a class="logo" href="#top"><svg><use href="#brand"/></svg>Boltz</a><a href="tools.html">Tools</a><a href="developers.html">Developers</a><a href="https://github.com/Aadigarg111/Boltz">GitHub ↗</a><a href="NOTICE.txt">Credits &amp; licenses</a></footer>
 <script src="clean.js"></script><script src="downloads.js"></script><script src="landing.js"></script></body></html>
