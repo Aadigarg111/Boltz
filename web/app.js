@@ -21,9 +21,9 @@ function wave(a){
 }
 let volatilePack=false,recordID=0,waiting=false
 const readyMessage=()=>volatilePack?'Ready · Low storage, pack available for this session only':!native&&!navigator.serviceWorker?.controller?'Ready · Keep this tab open while the app caches':'Ready offline'
-let state='idle',active='',worker,stream,context,node,shortcut=false,startText='',timer,generation=0,raw=''
+let state='idle',active='',worker,stream,context,node,shortcut=null,startText='',timer,generation=0,raw=''
 function mode(next,msg){
- state=next;statusText(msg)
+ state=next;statusText(msg);desktop?.mode(next)
  if(next!=='loading')$('progress').hidden=true
  if(bubble&&next==='recording')$('live').textContent='Listening…'
  const recording=state==='recording',busy=state!=='ready'
@@ -189,7 +189,7 @@ function endAudio(){
  context?.close().catch(()=>{});context=null
  android?.stop()
 }
-async function start(global=false){
+async function start(global=null){
  if(state!=='ready')return
  recordID++;levels.fill(0);wave(new Float32Array(4));shortcut=global;mode('starting','Opening microphone…');$('language').disabled=true
  try{
@@ -214,12 +214,12 @@ async function start(global=false){
    $('elapsed').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')
   }
   tick();timer=setInterval(tick,250)
-  desktop?.listening(true)
+
  }catch(e){endAudio();mode('ready','Microphone unavailable. '+e.message)}
 }
 function stop(cancel=false){
  if(state!=='recording')return
- endAudio();desktop?.listening(false)
+ endAudio()
  worker.postMessage({id:recordID,type:cancel?'cancel':'finish'})
  if(cancel){out.value=startText.trimEnd();mode('ready','Cancelled')}
  else mode('finishing','Finishing…')
@@ -232,7 +232,7 @@ function complete(text){
  if(!s)return
  if(opts.remember)save('history',[s,...read('history')||[]].slice(0,android?300:30))
  if(ime){if(android.insert(s))out.value='';else statusText('No active text field')}
- if(shortcut&&opts.auto)desktop.paste(s).then(statusText).catch(()=>statusText('Paste failed. Copy the transcript manually.'))
+ if(shortcut&&opts.auto)desktop.paste(s,shortcut).then(statusText).catch(()=>statusText('Paste failed. Copy the transcript manually.'))
 }
 mic.onclick=()=>bubble&&state==='loading'?(waiting=!waiting,mic.classList.toggle('waiting',waiting)):state==='failed'?prepare():state==='recording'?stop():start()
 $('cancel').onclick=()=>stop(true)
@@ -263,7 +263,7 @@ if(native)$('home').removeAttribute('href')
 if(desktop){
  $('hint').textContent=desktop.shortcut+' · Toggle dictation from another app'
  $('autoLabel').hidden=false;$('desktopNote').textContent='Auto-paste replaces your clipboard. Keep the intended field focused until the text appears.'
- desktop.toggle(()=>state==='recording'?stop():start(true))
+ desktop.toggle(id=>state==='recording'?stop():id!=null&&start(id))
 }
 if(android){
  $('remember').parentNode.lastChild.textContent=' Save the last 300 transcripts on this phone'

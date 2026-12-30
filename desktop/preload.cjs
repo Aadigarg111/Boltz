@@ -1,7 +1,7 @@
 const {contextBridge,ipcRenderer}=require('electron')
 contextBridge.exposeInMainWorld('boltz',{
  shortcut:ipcRenderer.sendSync('shortcut'),
- toggle:fn=>ipcRenderer.on('toggle',()=>fn()),
- listening:value=>ipcRenderer.send('listening',value),
- paste:text=>ipcRenderer.invoke('paste',text)
+ toggle:fn=>ipcRenderer.on('toggle',(_event,id)=>fn(id)),
+ mode:value=>ipcRenderer.send('mode',value),
+ paste:(text,id)=>ipcRenderer.invoke('paste',text,id)
 })
