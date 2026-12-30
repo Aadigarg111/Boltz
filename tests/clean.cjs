@@ -13,3 +13,15 @@ eq(clean('कल meeting है।',{language:'hinglish',dictionary:'meet=Meet'}
 eq(clean('meet at the meeting',{dictionary:'meet=Meet'}),'Meet at the meeting.')
 eq(clean('काम कामयाब है।',{language:'hi',dictionary:'काम=कार्य'}),'कार्य कामयाब है।')
 eq(clean('hi new hire',{snippets:'hi=Hello'}),'Hello new hire.')
+
+/* Hinglish post-processing: canonical nukta variants, common loanword typography, and script consistency. */
+eq(clean('फ़ाइल भेज दो।',{language:'hinglish'}),'File bhej do.')
+eq(clean('फ़ाइल भेज दो।',{language:'hinglish'}),'File bhej do.')
+eq(clean('क़दम और फ़र्ज़',{language:'hinglish'}),'Qadam aur farz.')
+eq(clean('क़दम और फ़र्ज़',{language:'hinglish'}),'Qadam aur farz.')
+eq(clean('फ़ाइल ज़ूम फ़ोन ऑफिस कॉल ईमेल १२३।',{language:'hinglish'}),'File zoom phone office call email 123.')
+eq(clean('ऑफ़िस और फ़ाइल',{language:'hinglish',style:'chat'}),'office aur file')
+eq(clean('um, फ़ाइल १२३।',{language:'hinglish',style:'raw'}),'um, file 123.')
+eq(clean('um, फ़ाइल १२३।',{language:'hi',style:'raw'}),'um, फ़ाइल १२३।')
+eq(clean('résumé कल भेज दो।',{language:'hinglish',style:'raw'}),'résumé kal bhej do.')
+eq(clean('ज़रा इंतज़ार करो।',{language:'hinglish'}),'Zara intazar karo.')
