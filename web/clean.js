@@ -1,13 +1,35 @@
+// Hinglish is Hindi recognition followed by a deliberately small, deterministic
+// Roman-script formatter, not a mixed-language speech recognition model.
+const romanConsonants={...Object.fromEntries([...('कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहळ')].map((x,i)=>[x,'k kh g gh n ch chh j jh n t th d dh n t th d dh n p ph b bh m y r l v sh sh s h l'.split(' ')[i]])),
+ 'क़':'q','ख़':'kh','ग़':'g','ज़':'z','ड़':'d','ढ़':'dh','फ़':'f','य़':'y','ऱ':'r','ऩ':'n','ऴ':'l'}
+const romanSigns={'ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','े':'e','ै':'ai','ो':'o','ौ':'au','ृ':'ri','ॄ':'ri','ॅ':'e','ॉ':'o','ॆ':'e','ॊ':'o','ं':'n','ँ':'n','ः':'h','्':'','़':'','अ':'a','आ':'aa','इ':'i','ई':'ee','उ':'u','ऊ':'oo','ऋ':'ri','ॠ':'ri','ए':'e','ऐ':'ai','ओ':'o','औ':'au','ऍ':'e','ऑ':'o','ऎ':'e','ऒ':'o','ऽ':"'",'ॐ':'om','।':'.'}
+const romanCommon=Object.fromEntries(Object.entries({'मैं':'main','में':'mein','है':'hai','हैं':'hain','कल':'kal','आज':'aaj','मुझे':'mujhe','ठीक':'theek','भाई':'bhai','नहीं':'nahi','करना':'karna','करते':'karte','करेंगे':'karenge','किया':'kiya','क्या':'kya','साथ':'saath','अच्छा':'achha','हूँ':'hoon','हूं':'hoon','करो':'karo','प्लीज':'please','मीटिंग':'meeting','बजे':'baje','भेज':'bhej','दो':'do','आप':'aap','को':'ko','एक':'ek',
+ 'फ़ाइल':'file','फाइल':'file','फ़ोन':'phone','फोन':'phone','ज़ूम':'zoom','ऑफ़िस':'office','ऑफिस':'office','कॉल':'call','ईमेल':'email'}).map(([word,value])=>[word.normalize('NFD'),value]))
 function roman(text) {
- const consonants=Object.fromEntries([...('कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहक़ख़ग़ज़ड़ढ़फ़')].map((x,i)=>[x,'k kh g gh n ch chh j jh n t th d dh n t th d dh n p ph b bh m y r l v sh sh s h q kh g z d dh f'.split(' ')[i]]))
- const signs={'ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','े':'e','ै':'ai','ो':'o','ौ':'au','ृ':'ri','ं':'n','ँ':'n','्':'','अ':'a','आ':'aa','इ':'i','ई':'ee','उ':'u','ऊ':'oo','ए':'e','ऐ':'ai','ओ':'o','औ':'au','।':'.'}
- const common={'मैं':'main','में':'mein','है':'hai','हैं':'hain','कल':'kal','आज':'aaj','मुझे':'mujhe','ठीक':'theek','भाई':'bhai','नहीं':'nahi','करना':'karna','करते':'karte','करेंगे':'karenge','किया':'kiya','क्या':'kya','साथ':'saath','अच्छा':'achha','हूँ':'hoon','हूं':'hoon','करो':'karo','प्लीज':'please','मीटिंग':'meeting','बजे':'baje','भेज':'bhej','दो':'do','आप':'aap','को':'ko','एक':'ek'}
- return text.replace(/[ऀ-ॣ]+/gu,word=>common[word]||[...word.replace(/़/g,'')].map((c,i,a)=>consonants[c]?consonants[c]+((consonants[a[i+1]]||a[i+1]==='ं')&&a[i+1]!=='्'?'a':''):signs[c]??c).join('')).replace(/।/g,'.')
+ function sound(token){
+  if(!token)return
+  return romanConsonants[token]??(token.endsWith('़')?romanConsonants[token.slice(0,-1)]:undefined)
+ }
+ return text.replace(/[ऀ-ॣ]+/gu,raw=>{
+  // Normalize only Devanagari; NFD makes precomposed/decomposed nukta spellings identical.
+  const word=raw.normalize('NFD')
+  if(Object.hasOwn(romanCommon,word))return romanCommon[word]
+  const letters=[]
+  for(const c of word){
+   if(c==='़'&&sound(letters.at(-1)))letters[letters.length-1]+=c
+   else letters.push(c)
+  }
+  return letters.map((c,i)=>{
+   const value=sound(c),next=letters[i+1]
+   return value?value+(sound(next)||next==='ं'?'a':''):romanSigns[c]??c
+  }).join('')
+ }).replace(/[०-९]/g,d=>String(d.codePointAt(0)-0x966)).replace(/।/g,'.')
 }
 function clean(input,settings={}){
  const {style='clean',language='en',dictionary='',snippets='',filler=true,commands=true}=settings
  let s=input.trim()
- if(style==='raw')return s
+ // Verbatim disables cleanup, not the language's selected script. Keep live and final Hinglish in Roman letters.
+ if(style==='raw')return language==='hinglish'?roman(s):s
  if(filler)s=s.replace(/(^|[^\p{L}\p{M}\p{N}'’_-])(?:u+m+|u+h+|e+r+m+|h+m+m+|अम्म+|उम्म+|हम्म+)(?![\p{L}\p{M}\p{N}'’_-])[,.:;!?।]*/giu,'$1')
  if(language==='hinglish')s=roman(s)
  if(commands)s=s.replace(/\b(new paragraph|new line|full stop|question mark|exclamation mark|comma|bullet point)\b[,.]?/gi,(_,k)=>({'new paragraph':'\n\n','new line':'\n','full stop':'.','question mark':'?','exclamation mark':'!','comma':',','bullet point':'\n• '})[k.toLowerCase()])
