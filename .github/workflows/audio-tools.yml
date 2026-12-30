@@ -1,0 +1,26 @@
+name: Audio Lab regression
+on:
+  pull_request:
+    paths: ['web/audio-tools*','tests/audio-tools*','.github/workflows/audio-tools.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          node --check web/audio-tools.js
+          node --check web/audio-tools-worker.js
+          node tests/audio-tools.cjs
+          mkdir -p dist
+          cp web/audio-tools* web/font.woff2 web/icon.png dist/
+          python3 -m pip install --user playwright==1.66.1
+          python3 -m playwright install --with-deps chromium
+          python3 tests/audio-tools-browser.py
