@@ -26,7 +26,11 @@ const server=http.createServer(async(req,res)=>{try{const name=decodeURIComponen
     assert.equal(await page.locator('.copy').count(),6);
     for(const button of await page.locator('.copy').all()){
      const id=await button.getAttribute('data-copy'),expected=await page.locator('#'+id).textContent();
-     await button.click();assert.equal(await button.textContent(),'Copied');
+     await button.click();
+     // Clipboard.writeText is asynchronous. Wait for the actual success signal
+     // from the UI before asserting both the label and exact clipboard contents.
+     await page.locator(`.copy[data-copy="${id}"][data-copied="true"]`).waitFor({state:'visible',timeout:5000});
+     assert.equal(await button.textContent(),'Copied');
      assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),expected,'Clipboard mismatch '+id);
     }
     assert.match(await page.locator('#stt-code').textContent(),/--data-binary @speech\.pcm/);
