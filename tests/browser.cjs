@@ -56,8 +56,10 @@ const server=http.createServer(async(req,res)=>{
       const res=await page.request.get(base+'/'+file);assert.equal(res.status(),200,'Missing real tool '+file);
       assert((await res.text()).includes('<title>'+title+'</title>'),'Wrong page '+file);
     }
+    assert(await page.locator('.skip-link').evaluate(e=>e.getBoundingClientRect().width===1&&getComputedStyle(e).clipPath!=='none'),'Unfocused skip link must stay visually hidden');
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(()=>document.activeElement.className),'skip-link','Skip navigation should be first');
+    assert(await page.locator('.skip-link').evaluate(e=>e.getBoundingClientRect().width>44&&getComputedStyle(e).clipPath==='none'),'Focused skip link must be visible');
     await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'main-content','Skip link destination');
     await page.locator('[data-example="1"]').click();

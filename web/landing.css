@@ -111,8 +111,8 @@ h2{font-size:42px}p{font-size:16px}.lab{padding:15px}.tabs button,#cards button{
 
 /* Landing refinement: restrained graphite hardware, warm orange accent, usable compact screens. */
 :root{--bg:#10100f;--muted:#b9b7b0;--iris:#ff7839;--aqua:#ff7839}
-.skip-link{position:fixed;top:8px;left:8px;padding:10px 16px;background:#faf6ed;color:#15120d;border-radius:8px;z-index:9;transform:translateY(-180%)}
-.skip-link:focus{transform:none}
+.skip-link{position:fixed;top:8px;left:8px;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;background:#faf6ed;color:#15120d;border-radius:8px;z-index:9}
+.skip-link:focus{width:auto;height:auto;padding:10px 16px;overflow:visible;clip-path:none;white-space:normal}
 #main-content:focus{outline:none}
 .hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6%;min-height:clamp(520px,68vh,760px)}
 .pitch,.example,.intro,.lab,.phone,#platforms{min-width:0}
