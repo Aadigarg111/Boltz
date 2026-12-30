@@ -1,15 +1,20 @@
 'use strict';
 const $=id=>document.getElementById(id),save=$('save'),refresh=$('refresh'),status=$('status'),indicator=$('indicator'),detail=$('detail');
-let registration=null,busy=false;
+let registration=null,busy=false,refreshPending=false,cancelMessage=null;
 function set(message,state='wait'){status.textContent=message;indicator.dataset.state=state;}
 function controls(){save.disabled=busy||!navigator.onLine||!registration?.active;refresh.disabled=busy;}
+function finishBusy(){busy=false;controls();if(refreshPending){refreshPending=false;queueMicrotask(check);}}
 function ask(type,timeout=30000){
  return new Promise((resolve,reject)=>{
   const active=registration?.active;
   if(!active)return reject(Error('Offline support is not yet ready.'));
-  const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();reject(Error('Offline setup timed out. Check connection and retry.'));},timeout);
-  channel.port1.onmessage=({data})=>{clearTimeout(timer);channel.port1.close();if(data?.ok)resolve(data);else reject(Error(data?.error||'Offline setup failed.'))};
-  active.postMessage({type},[channel.port2]);
+  const channel=new MessageChannel();let done=false;
+  const cancel=error=>{if(cleanup())reject(error);};
+  const timer=setTimeout(()=>cancel(Error('Offline setup timed out. Check connection and retry.')),timeout);
+  function cleanup(){if(done)return false;done=true;clearTimeout(timer);channel.port1.close();if(cancelMessage===cancel)cancelMessage=null;return true;}
+  cancelMessage=cancel;
+  channel.port1.onmessage=({data})=>{if(!cleanup())return;if(data?.ok)resolve(data);else reject(Error(data?.error||'Offline setup failed.'))};
+  try{active.postMessage({type},[channel.port2]);}catch(error){cancel(error);}
  });
 }
 async function check(){
@@ -17,8 +22,10 @@ async function check(){
  if(!('serviceWorker' in navigator)||!('caches' in window)){set('This browser does not support the offline shell.','error');return;}
  busy=true;controls();
  try{
-  registration=registration||await navigator.serviceWorker.getRegistration()||await navigator.serviceWorker.register('./sw.js');
-  if(!registration.active){
+  // Re-register while connected so existing installations discover the new worker.
+  // Offline, reuse the current registration without making an update request.
+  registration=navigator.onLine?await navigator.serviceWorker.register('./sw.js'):await navigator.serviceWorker.getRegistration();
+  if(!registration?.active){
    if(!navigator.onLine)throw Error('Reconnect to install offline support.');
    registration=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('The shell is still installing. Reconnect or check again.')),30000))]);
   }
@@ -32,15 +39,19 @@ async function check(){
    save.textContent='Save tools for offline use';
   }
  }catch(e){set(e.message||'Could not check offline access.','error');}
- finally{busy=false;controls();}
+ finally{finishBusy();}
 }
 save.onclick=async()=>{
  if(busy||!navigator.onLine)return;
  busy=true;controls();set('Saving the tool shell. Keep this page open…');
  try{const result=await ask('BOLTZ_OFFLINE_SAVE',120000);if(!result.saved)throw Error('Offline files are incomplete. Retry while online.');}
- catch(e){set(e.message,'error');busy=false;controls();return;}
- busy=false;await check();
+ catch(e){set(e.message,'error');finishBusy();return;}
+ finishBusy();await check();
 };
 refresh.onclick=check;window.addEventListener('online',check);window.addEventListener('offline',check);
-navigator.serviceWorker?.addEventListener('controllerchange',()=>{registration=null;if(!busy)check();});
+navigator.serviceWorker?.addEventListener('controllerchange',()=>{
+ registration=null;
+ if(busy){refreshPending=true;cancelMessage?.(Error('Offline support updated. Checking the new version…'));}
+ else check();
+});
 check();

@@ -1,10 +1,12 @@
 """Exercise the real staged site, service worker, no-network tool export and cache isolation."""
 import base64
 import http.server
+import io
 import os
 from pathlib import Path
 import struct
 import threading
+import wave
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +51,12 @@ def main():
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto(origin + '/tools.html')
+            # Existing installs must discover an updated worker, even when a legacy
+            # worker does not understand the new status protocol.
+            state['worker'] = b"self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));"
+            page.evaluate("navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>true)")
+            page.wait_for_function('!!navigator.serviceWorker.controller')
+            state['worker'] = original_worker
             page.get_by_role('link', name='Offline setup').click()
             expect(page.locator('#status')).to_contain_text('Tools are not saved yet.', timeout=60000)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -93,8 +101,8 @@ def main():
             data = download.value.path().read_bytes()
             assert data.startswith(b'\x89PNG\r\n\x1a\n') and struct.unpack('>II', data[16:24]) == (16,12)
             # An authorization-bearing request and an arbitrary API path are never available from the shell.
-            assert page.evaluate("fetch('image-tools.html',{headers:{Authorization:'Bearer offline-test'}}).then(()=>false,()=>true)")
-            assert page.evaluate("fetch('/v1/private').then(()=>false,()=>true)")
+            assert page.evaluate("fetch('image-tools.html',{cache:'no-store',headers:{Authorization:'Bearer offline-test'}}).then(()=>false,()=>true)")
+            assert page.evaluate("fetch('/v1/private',{cache:'no-store'}).then(()=>false,()=>true)")
             assert len(hits) == state_before, hits[state_before:]
             # Update the service worker (equivalent to a new build) and verify the saved tools
             # are refreshed, obsolete shell caches removed, and the separate voice cache retained.
@@ -115,10 +123,23 @@ def main():
             assert page.evaluate("caches.open('boltz-voice-2').then(c=>c.match('./separate-marker')).then(r=>r.text())") == 'keep'
             ctx.set_offline(True)
             page.goto(origin + '/audio-tools.html')
-            expect(page.locator('h1')).to_contain_text('Audio')
+            assert page.title() == 'Boltz Audio Lab · Private audio tools'
+            # The post-update cached worker must encode an actual WAV offline.
+            sample = io.BytesIO()
+            with wave.open(sample, 'wb') as w:
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000)
+                w.writeframes(struct.pack('<48000h', *([2000, -2000] * 24000)))
+            page.locator('#file').set_input_files({'name':'offline.wav','mimeType':'audio/wav','buffer':sample.getvalue()})
+            expect(page.locator('#status')).to_contain_text('Ready.', timeout=30000)
+            page.locator('#create').click()
+            expect(page.locator('#download')).to_be_visible(timeout=30000)
+            with page.expect_download() as download:
+                page.locator('#download').click()
+            with wave.open(str(download.value.path()), 'rb') as w:
+                assert w.getnchannels() == 1 and w.getnframes() == 48000 and w.getframerate() == 48000
             assert not errors, errors
             browser.close()
-            print('PASS: real Tools entry, first-install shell, explicit partial-save failure, offline toolkit and actual PNG export, no network or private request caching, revision update/preserved voice cache.')
+            print('PASS: real Tools entry, first-install shell, explicit partial-save failure, offline toolkit, actual PNG and WAV exports, no network or private request caching, revision update/preserved voice cache.')
     finally:
         server.shutdown()
         server.server_close()
