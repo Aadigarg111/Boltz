@@ -52,7 +52,7 @@ footer{background:linear-gradient(transparent,#101114 14%)}footer button:disable
 <p>Boltz adds a mic above your keyboard. Your voice turns into text on this phone, even offline.</p>
 <article>
 <div class="row"><svg><use href="#mic"/></svg><div><b>Microphone</b><small>Only used while you’re recording.</small><button class="white" id="grant">Allow</button></div></div>
-<div class="row"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 16h8"/></svg><div><b>Accessibility</b><small>Android grants screen access. Boltz checks the keyboard position and field type to show the mic and insert text. It skips password fields.</small><button id="access" class="white">Open settings</button><br><button class="tip" id="trouble">Can’t switch it on?</button><small hidden id="help">Select Boltz floating mic under downloaded apps. If unavailable, use the editor or Boltz Voice keyboard instead.</small></div></div>
+<div class="row"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 16h8"/></svg><div><b>Accessibility</b><small>Android grants screen access. Boltz checks the keyboard position and field type to show the mic and insert text. It skips password fields.</small><button id="access" class="white">Open settings</button><br><button class="tip" id="trouble">Can’t switch it on?</button><small hidden id="help">Select Boltz floating mic under Installed apps or Downloaded apps. If Android says Restricted setting, open Boltz App info and follow Android’s on-screen security instructions. Only allow accessibility if you trust this app and understand the access. Boltz cannot grant this permission for you. If you prefer, use the editor or Boltz Voice keyboard instead.</small><button class="tip" id="accessInfo">Open Boltz App info ↗</button></div></div>
 <div class="row"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M10 2h4M13 8l-3 5h4l-3 5"/></svg><div><b>Keep it running (optional)</b><small>If the mic disappears, review Boltz battery usage in App info.</small><button class="tip" id="battery">App info ↗</button></div></div></article>
 <footer><button class="white" id="begin" disabled>Start using Boltz</button><button class="minor" id="direct">Use the editor instead</button></footer>
 </section>
@@ -60,7 +60,7 @@ footer{background:linear-gradient(transparent,#101114 14%)}footer button:disable
 <header><h2>Boltz</h2><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M3 5h12m4 0h2M3 12h3m4 0h11M3 19h9m4 0h5M15 2v6M9 9v6m5 1v6"/></svg></button></header>
 <article><label class="row"><div><b id="micTitle"></b><small id="desc"></small></div><input class="switch" id="toggle" type="checkbox"></label></article>
 <h3>Try it</h3><textarea id="test" dir="auto" placeholder="Tap here, then tap the mic button above your keyboard and talk."></textarea>
-<p class="help">Tap ✓ to insert your words or × to cancel.</p>
+<p class="help">Drag the mic to move it. Tap ✓ to insert your words or × to cancel.</p>
 <div class="between"><h3>Recent</h3><button id="clear">Clear all</button></div><div id="list"></div>
 </section>
 <section id="settings" hidden>
@@ -76,7 +76,7 @@ footer{background:linear-gradient(transparent,#101114 14%)}footer button:disable
 <label class="row"><div><b>Show words as you speak</b><small>Preview text above the controls</small></div><input class="switch" id="live" type="checkbox" checked></label>
 <label class="row"><div><b>Vibrate on tap</b></div><input class="switch" id="vibrate" type="checkbox" checked></label></article>
 <h3>Privacy</h3><article><label class="row"><div><b>Keep recent dictations</b><small>The last 300, only on this phone</small></div><input class="switch" id="remember" type="checkbox"></label></article>
-<h3>About</h3><article><details><summary><div><b>Boltz 0.4.0</b><small>Licences and speech recognition</small></div></summary><p>TinyASR · Apache 2.0<br>Silero VAD · MIT<br>Manrope · OFL 1.1</p></details>
+<h3>About</h3><article><details><summary><div><b>Boltz 0.4.1</b><small>Licences and speech recognition</small></div></summary><p>TinyASR · Apache 2.0<br>Silero VAD · MIT<br>Manrope · OFL 1.1</p></details>
 <button class="row" id="editor">Open dictation editor ›</button><button class="row" id="keyboard">Alternative voice keyboard ›</button></article></section>
 <script>
 const el=id=>document.getElementById(id),read=k=>JSON.parse(localStorage.getItem('bz-'+k)),save=(k,v)=>localStorage.setItem('bz-'+k,JSON.stringify(v))
@@ -116,7 +116,7 @@ function checkFloating(){
 }
 el('grant').onclick=()=>{if(read('asked'))Voice.details();else{save('asked',true);Voice.requestMic()}}
 el('access').onclick=()=>Voice.floatingSetup()
-el('battery').onclick=()=>Voice.details()
+el('battery').onclick=el('accessInfo').onclick=()=>Voice.details()
 el('trouble').onclick=()=>el('help').hidden=!el('help').hidden
 el('begin').onclick=()=>{save('done',true);save('toggle',true);checkFloating();show('home')}
 el('toggle').onchange=()=>{if(el('toggle').checked&&el('begin').disabled){show('setup');return}save('toggle',el('toggle').checked);checkFloating()}

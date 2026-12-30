@@ -95,7 +95,12 @@ public final class VoiceView extends WebView {
     @JavascriptInterface public boolean supportsBubble(){return android.os.Build.VERSION.SDK_INT>=33;}
     @JavascriptInterface public boolean enabled(){
       String list=Settings.Secure.getString(getContext().getContentResolver(),Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-      return list!=null && list.contains(getContext().getPackageName()+"/in.boltzvoice.ime.FloatingMic");
+      if(list==null)return false;
+      ComponentName expected=new ComponentName(getContext(),FloatingMic.class);
+      for(String entry:list.split(":")){
+        if(expected.equals(ComponentName.unflattenFromString(entry)))return true;
+      }
+      return false;
     }
     @JavascriptInterface public void floatingSetup(){
       if(keyboard==null && floating==null && supportsBubble())

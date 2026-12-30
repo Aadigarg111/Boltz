@@ -50,3 +50,13 @@ body:not(.bubble){background:#101010}body:not(.bubble) .primary,#configure,#open
 .bubble:not(.on) .actions{padding:0;justify-content:center;background:radial-gradient(circle at 35% 15%,#494b51,#1b1c21 70%);box-shadow:inset 0 1px 2px #fff4,inset 0 -4px 8px #0005}
 .bubble:not(.on) .primary{margin:0;width:100%;height:100%}.bubble:not(.on) .primary svg{width:46%;height:46%}
 .bubble.quiet.on #live{display:none}
+
+/* Compact Android overlay: keep both actions accessible at narrow widths. */
+.bubble{touch-action:none}
+.bubble.on main{border-radius:18px}
+.bubble.on #live{font:500 12px/15px system-ui;height:38px;padding:3px 9px}
+.bubble.on .actions{height:48px;gap:3px;padding:2px 4px}
+.bubble.on button,.bubble.on .primary{width:42px;height:42px;min-height:0}
+.bubble.on #elapsed{font-size:11px;margin-right:0}
+.bubble.on #meter{max-width:70px;margin-right:0;gap:1px;overflow:hidden}
+.bubble.on #meter i{flex:1;min-width:1px;max-width:2px}
