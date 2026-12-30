@@ -60,7 +60,7 @@ public final class FloatingMic extends AccessibilityService {
     if(method==null || !method.getCurrentInputStarted() || method.getCurrentInputConnection()==null ||
        getSystemService(KeyguardManager.class).isKeyguardLocked() || !getSystemService(PowerManager.class).isInteractive())return false;
     EditorInfo info=method.getCurrentInputEditorInfo();
-    if(info==null || info.packageName==null || getPackageName().equals(info.packageName))return false;
+    if(info==null || info.packageName==null)return false;
     int kind=info.inputType & InputType.TYPE_MASK_CLASS;
     int variant=info.inputType & InputType.TYPE_MASK_VARIATION;
     return kind==InputType.TYPE_CLASS_TEXT && variant!=InputType.TYPE_TEXT_VARIATION_PASSWORD &&
@@ -80,7 +80,7 @@ public final class FloatingMic extends AccessibilityService {
     return ime>dp(60)?metrics.getBounds().height()-ime:-1;
   }
   private void refresh(){
-    if(wm==null||!eligible()){hide();return;}
+    if(wm==null||!getSharedPreferences("mic",0).getBoolean("on",true)||!eligible()){hide();return;}
     int top=keyboardTop();
     if(top<0){hide();return;}
     main.removeCallbacks(expire);
@@ -100,6 +100,7 @@ public final class FloatingMic extends AccessibilityService {
     try{
       if(shown)wm.updateViewLayout(bubble,layout);
       else{
+        layout.width=layout.height=dp(getSharedPreferences("mic",0).getInt("size",56));
         wm.addView(bubble,layout);
         shown=true;allowed=true;
         bubble.send("window.keyboardShown?.()");
@@ -125,8 +126,9 @@ public final class FloatingMic extends AccessibilityService {
   void expand(boolean active){
     main.post(()->{
       if(layout==null)return;
-      layout.width=active?Math.min(dp(322),getResources().getDisplayMetrics().widthPixels-dp(24)):dp(56);
-      layout.height=active?dp(132):dp(56);
+      int idle=dp(getSharedPreferences("mic",0).getInt("size",56));
+      layout.width=active?Math.min(dp(322),getResources().getDisplayMetrics().widthPixels-dp(24)):idle;
+      layout.height=active?dp(getSharedPreferences("mic",0).getBoolean("live",true)?132:56):idle;
       if(shown)wm.updateViewLayout(bubble,layout);
     });
   }

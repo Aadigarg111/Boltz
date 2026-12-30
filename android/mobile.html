@@ -1,0 +1,131 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Boltz</title>
+<style>
+@font-face{font-family:M;src:url(font.woff2);font-weight:200 800}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;background:#101114;color:#f6f5f1;font:500 16px/1.45 M,system-ui}
+body{margin:auto;max-width:560px;padding:0 20px 32px;background:radial-gradient(ellipse 105% 48% at 92% 0%,#27293870,transparent),#101114;min-height:100svh}
+[hidden]{display:none!important}section{animation:up .22s ease-out}@keyframes up{from{opacity:.3;transform:translateY(6px)}}
+h1,h2,h3,p{margin:0}h1{padding-top:34px;font-size:34px;line-height:1.1;letter-spacing:-1.4px;margin-bottom:14px}p,small{display:block;color:#aaaab0;font-weight:500;font-size:15px;line-height:1.48}
+small{font-size:14px;margin-top:2px}h3{font-size:16px;margin:27px 4px 11px}b,strong,h3{font-weight:700}
+button,input,textarea,select{font:inherit;color:inherit;border:0;background:none;padding:0}button,summary,select,input{cursor:pointer}button:active{transform:scale(.97);opacity:.8}
+article, #test,.entry{display:block;border-radius:20px;padding:0 15px;background:linear-gradient(145deg,#ffffff10,#ffffff02 53%),#1a1b20;border:1px solid #ffffff16;box-shadow:inset 0 1px 1px #ffffff0e,inset 0 -3px 5px #0001,0 9px 24px #0002}
+#setup article{margin-top:30px}
+.row,summary,header,.between,.size{display:flex;align-items:center;gap:14px}
+.row,summary{padding:16px 0;text-align:left;width:100%;min-height:72px}
+article>*+*{border-top:1px solid #ffffff17}
+.row>div,summary>div,header h2{flex:1;min-width:0}
+#setup .row{align-items:flex-start}.row svg,header svg{width:23px;height:23px;flex:none;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.white,.switch:checked,.knob{color:#101114;background:linear-gradient(#fff,#e6e5e0);box-shadow:inset 0 2px 1px #fff,inset 0 -2px 2px #0002,0 3px 7px #0003}
+.white{padding:13px 22px;border-radius:14px;font-weight:750;margin-top:13px;font-size:15px}
+.white:disabled{opacity:.46}.tip{font-size:14px;color:#ff8768;margin-top:13px;font-weight:700}
+footer{position:sticky;bottom:0;background:linear-gradient(transparent,#101114 17%);padding:19px 0 10px}
+footer button{width:100%;height:49px;margin:0!important}
+footer button:disabled{background:#303135;color:#98999c;box-shadow:none;opacity:1}
+.minor{display:block;margin:14px auto;color:#bbb;font-size:14px}
+header{height:72px;position:sticky;top:0;background:#101114ec;backdrop-filter:blur(18px);z-index:4;margin:0 -6px;padding:0 5px}
+header button{width:44px;height:44px;display:grid;place-items:center;margin:-9px}
+header h2{font-size:21px;letter-spacing:-.6px}
+#settings header{gap:25px}header+h3{margin-top:16px}
+.switch{appearance:none;flex:none;width:52px;height:32px;background:#42434a;border-radius:30px;padding:4px;box-shadow:inset 0 2px 4px #0006}
+.switch:before{content:'';display:block;background:linear-gradient(#fafafa,#eee);width:24px;height:24px;border-radius:50%;transition:transform .2s;box-shadow:0 2px 4px #0005}
+.switch:checked:before{background:linear-gradient(#24252a,#0a0b0d);transform:translateX(20px)}
+#test{resize:none;width:100%;padding:16px 19px;height:105px}textarea::placeholder{color:#a6a6ac}
+#test:focus,textarea:focus{outline:1px solid #fff6}
+.help{margin:10px 4px;font-size:13px}
+.entry{width:100%;padding:14px;margin:9px 0;text-align:left;overflow-wrap:anywhere;white-space:pre-wrap}
+.between{justify-content:space-between}.between button{font-size:13px;color:#bebec6}
+summary{list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'›';font:26px system-ui;color:#999}details[open] summary:after{transform:rotate(90deg)}
+details textarea,select{width:100%;padding:12px;border-radius:12px;background:#101114;margin-bottom:14px}
+details p{padding-bottom:15px;font-size:14px}
+.size{height:80px;justify-content:space-between}.size input{accent-color:#f4f3ee;min-width:0;flex:1;margin-right:6px}
+#orb{width:56px;height:56px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 10%,#50525b,#191a1f 73%);box-shadow:inset 0 1px 2px #fff6,inset 0 -5px 9px #0005,0 4px 9px #0004;border:1px solid #ffffff25}
+#orb svg{width:46%;height:46%}
+header{margin-inline:-20px;padding-inline:20px}
+article,#test,.entry{background:radial-gradient(ellipse at 5% -30%,#ffffff0f,transparent 65%),linear-gradient(122deg,#24252bd9,#1c1d21e6 68%);box-shadow:inset 0 1px #ffffff11,inset 0 -2px 5px #0002,0 10px 25px #0002;backdrop-filter:blur(15px)}
+.size input{appearance:none;border-radius:5px;height:5px;background:linear-gradient(90deg,#f4f4f2 var(--fill),#404046 var(--fill))}
+.size input::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(155deg,white,#dadbd8);box-shadow:0 2px 6px #0007}
+footer{background:linear-gradient(transparent,#101114 14%)}footer button:disabled{background:#303135!important;opacity:1!important}
+</style>
+<svg width="0" height="0" style="position:absolute"><symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3"/></symbol></svg>
+<section id="setup">
+<h1>Speak instead<br>of typing.</h1>
+<p>Boltz adds a mic above your keyboard. Your voice turns into text on this phone, even offline.</p>
+<article>
+<div class="row"><svg><use href="#mic"/></svg><div><b>Microphone</b><small>Only used while you’re recording.</small><button class="white" id="grant">Allow</button></div></div>
+<div class="row"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 16h8"/></svg><div><b>Accessibility</b><small>Android grants screen access. Boltz checks the keyboard position and field type to show the mic and insert text. It skips password fields.</small><button id="access" class="white">Open settings</button><br><button class="tip" id="trouble">Can’t switch it on?</button><small hidden id="help">Select Boltz floating mic under downloaded apps. If unavailable, use the editor or Boltz Voice keyboard instead.</small></div></div>
+<div class="row"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M10 2h4M13 8l-3 5h4l-3 5"/></svg><div><b>Keep it running (optional)</b><small>If the mic disappears, review Boltz battery usage in App info.</small><button class="tip" id="battery">App info ↗</button></div></div></article>
+<footer><button class="white" id="begin" disabled>Start using Boltz</button><button class="minor" id="direct">Use the editor instead</button></footer>
+</section>
+<section id="home" hidden>
+<header><h2>Boltz</h2><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M3 5h12m4 0h2M3 12h3m4 0h11M3 19h9m4 0h5M15 2v6M9 9v6m5 1v6"/></svg></button></header>
+<article><label class="row"><div><b id="micTitle"></b><small id="desc"></small></div><input class="switch" id="toggle" type="checkbox"></label></article>
+<h3>Try it</h3><textarea id="test" dir="auto" placeholder="Tap here, then tap the mic button above your keyboard and talk."></textarea>
+<p class="help">Tap ✓ to insert your words or × to cancel.</p>
+<div class="between"><h3>Recent</h3><button id="clear">Clear all</button></div><div id="list"></div>
+</section>
+<section id="settings" hidden>
+<header><button id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><h2>Settings</h2></header>
+<h3>Speech</h3><article>
+<details><summary><div><b>Languages</b><small id="current"></small></div></summary>
+<select id="language" aria-label="Language"><option value="en">English</option><option value="hinglish">Hinglish · Beta</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option><option value="ur">اردو</option><option value="ru">Русский</option><option value="uk">Українська</option></select>
+<select id="style" aria-label="Writing style"><option value="clean">Polished</option><option value="chat">Casual</option><option value="list">Bullet list</option><option value="raw">Verbatim</option></select></details>
+<details><summary><div><b>Your words</b><small>Names, terms and custom phrases</small></div></summary>
+<p>Use one replacement per line.</p><textarea id="dictionary" placeholder="git hub=GitHub" aria-label="Dictionary"></textarea><textarea id="snippets" placeholder="sign off=Thanks, Aadi" aria-label="Snippets"></textarea></details>
+<label class="row"><div><b>Remove “um” and “uh”</b><small>Except in Verbatim mode</small></div><input class="switch" id="filler" type="checkbox" checked></label></article>
+<h3>Mic button</h3><article><div class="row"><div><b>Size</b><div class="size"><input id="size" aria-label="Mic size" type="range" min="44" max="72" step="4" value="56"><span id="orb"><svg><use href="#mic"/></svg></span></div></div></div>
+<label class="row"><div><b>Show words as you speak</b><small>Preview text above the controls</small></div><input class="switch" id="live" type="checkbox" checked></label>
+<label class="row"><div><b>Vibrate on tap</b></div><input class="switch" id="vibrate" type="checkbox" checked></label></article>
+<h3>Privacy</h3><article><label class="row"><div><b>Keep recent dictations</b><small>The last 300, only on this phone</small></div><input class="switch" id="remember" type="checkbox"></label></article>
+<h3>About</h3><article><details><summary><div><b>Boltz 0.4.0</b><small>Licences and speech recognition</small></div></summary><p>TinyASR · Apache 2.0<br>Silero VAD · MIT<br>Manrope · OFL 1.1</p></details>
+<button class="row" id="editor">Open dictation editor ›</button><button class="row" id="keyboard">Alternative voice keyboard ›</button></article></section>
+<script>
+const el=id=>document.getElementById(id),read=k=>JSON.parse(localStorage.getItem('bz-'+k)),save=(k,v)=>localStorage.setItem('bz-'+k,JSON.stringify(v))
+const show=id=>{for(const page of document.querySelectorAll('section'))page.hidden=page.id!==id;scrollTo(0,0)}
+function recent(){
+ const items=read('history')||[],list=el('list')
+ list.replaceChildren();el('clear').hidden=!items.length
+ if(!items.length){
+ const p=document.createElement('p')
+ p.textContent=el('remember').checked?'Your dictations will appear here. Tap one to copy it.':'Turn on recent dictations in Settings to save them on this phone.'
+ list.append(p)}
+ for(const t of items){const b=document.createElement('button');b.className='entry';b.textContent=t;b.onclick=()=>{Voice.copy(t);b.textContent='Copied';setTimeout(()=>b.textContent=t,1000)};list.append(b)}
+}
+function sync(){
+ const n=Number(el('size').value)
+ el('size').style.setProperty('--fill',((n-44)/28*100)+'%')
+ el('orb').style.width=el('orb').style.height=n+'px'
+ el('current').textContent=el('language').selectedOptions[0].text
+ Voice.prefs(el('toggle').checked,n,el('live').checked)
+}
+for(const key of ['language','style','dictionary','snippets','filler','live','vibrate','remember','size']){
+ const f=el(key),prop=f.type==='checkbox'?'checked':'value'
+ if(read(key)!=null)f[prop]=read(key)
+ f.oninput=()=>{save(key,f[prop]);sync()}
+}
+function checkFloating(){
+ const ok=Voice.granted(),access=Voice.supportsBubble()&&Voice.enabled()
+ el('grant').disabled=ok;el('grant').textContent=ok?'Allowed ✓':read('asked')?'App settings':'Allow'
+ el('access').disabled=access||!Voice.supportsBubble()
+ el('access').textContent=access?'Enabled ✓':Voice.supportsBubble()?'Open settings':'Requires Android 13+'
+ el('begin').disabled=!(ok&&access)
+ const on=ok&&access&&read('toggle')!==false
+ el('toggle').checked=on
+ el('micTitle').textContent='The mic button is '+(on?'on':'off')
+ el('desc').textContent=on?'It shows whenever your keyboard is open.':'Switch it on to dictate in other apps.'
+ sync();recent()
+}
+el('grant').onclick=()=>{if(read('asked'))Voice.details();else{save('asked',true);Voice.requestMic()}}
+el('access').onclick=()=>Voice.floatingSetup()
+el('battery').onclick=()=>Voice.details()
+el('trouble').onclick=()=>el('help').hidden=!el('help').hidden
+el('begin').onclick=()=>{save('done',true);save('toggle',true);checkFloating();show('home')}
+el('toggle').onchange=()=>{if(el('toggle').checked&&el('begin').disabled){show('setup');return}save('toggle',el('toggle').checked);checkFloating()}
+el('gear').onclick=()=>show('settings')
+el('back').onclick=()=>{checkFloating();show('home')}
+el('editor').onclick=el('direct').onclick=()=>Voice.editor()
+el('keyboard').onclick=()=>Voice.setup()
+el('clear').onclick=()=>{if(el('clear').textContent==='Confirm'){save('history',[]);recent();el('clear').textContent='Clear all'}else{el('clear').textContent='Confirm';setTimeout(()=>el('clear').textContent='Clear all',4000)}}
+window.backPage=()=>{if(!el('settings').hidden||(!el('setup').hidden&&read('done'))){el('back').click();return true}return false}
+window.addEventListener('storage',e=>{if(e.key==='bz-history')recent()})
+checkFloating();show(read('done')?'home':'setup')
+</script></html>

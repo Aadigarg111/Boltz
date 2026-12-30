@@ -34,7 +34,8 @@ public final class VoiceView extends WebView {
       }
     });
     addJavascriptInterface(new Bridge(),"Voice");
-    loadUrl("https://app.boltz.invalid/dictate.html"+(service!=null?"?bubble":k==null?"":"?keyboard"));
+    boolean home=c instanceof MainActivity && !((MainActivity)c).getIntent().getBooleanExtra("editor",false);
+    loadUrl("https://app.boltz.invalid/"+(home?"mobile.html":"dictate.html"+(service!=null?"?bubble":k==null?"":"?keyboard")));
   }
   void send(String code){new android.os.Handler(android.os.Looper.getMainLooper()).post(()->{if(!disposed)evaluateJavascript(code,null);});}
   synchronized void dispose(){disposed=true;stop();destroy();}
@@ -79,6 +80,16 @@ public final class VoiceView extends WebView {
       return true;
     }
     @JavascriptInterface public void copy(String t){post(()->getContext().getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Boltz",t)));}
+    @JavascriptInterface public boolean granted(){return getContext().checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==0;}
+    @JavascriptInterface public void requestMic(){post(()->{
+      if(getContext() instanceof MainActivity)((MainActivity)getContext()).requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},11);
+    });}
+    @JavascriptInterface public void details(){post(()->getContext().startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:"+getContext().getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));}
+    @JavascriptInterface public void editor(){post(()->getContext().startActivity(new Intent(getContext(),MainActivity.class).putExtra("editor",true)));}
+    @JavascriptInterface public void prefs(boolean on,int size,boolean live){
+      getContext().getSharedPreferences("mic",0).edit().putBoolean("on",on).putInt("size",Math.max(44,Math.min(72,size))).putBoolean("live",live).apply();
+    }
+    @JavascriptInterface public void buzz(){post(()->performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY));}
     @JavascriptInterface public void expand(boolean active){if(floating!=null)floating.expand(active);}
     @JavascriptInterface public void notice(String t){if(floating!=null)floating.message(t);}
     @JavascriptInterface public boolean supportsBubble(){return android.os.Build.VERSION.SDK_INT>=33;}

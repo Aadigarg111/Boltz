@@ -6,6 +6,7 @@ work=$(mktemp -d)
 output=${1:-$PWD/Boltz-Android.apk}
 mkdir -p "$work/classes"
 python3 scripts/stage.py "$work/assets"
+cp android/mobile.html "$work/assets/"
 "$tools/aapt2" compile --dir android/res -o "$work/resources.zip"
 "$tools/aapt2" link -I "$jar" --manifest android/AndroidManifest.xml -A "$work/assets" -0 bin -o "$work/unsigned.apk" "$work/resources.zip"
 if [ -n "${ECJ:-}" ]; then

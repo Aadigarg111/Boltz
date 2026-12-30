@@ -36,6 +36,7 @@ function mode(next,msg){
  count()
  mic.classList.remove('waiting')
  if(bubble){
+   document.body.classList.toggle('quiet',read('live')===false)
    android.expand(recording)
    document.body.dataset.state=state
    mic.setAttribute('aria-label', recording?'Insert dictation':state==='failed'?'Retry':'Dictate with Boltz')
@@ -175,6 +176,8 @@ async function prepare(){
  }catch(e){if(gen===generation)fail(native?'Model unavailable. Check your installation.':'Connect once to load the voice pack. '+e.message)}
 }
 function push(a){if(state==='recording'){wave(a);worker.postMessage({type:'audio',id:recordID,data:a},[a.buffer])}}
+window.stopRecording=()=>stop(true)
+if(bubble)document.addEventListener('click',()=>{if(read('vibrate')!==false)android.buzz?.()},true)
 window.onPcm=s=>{
  if(state!=='recording')return
  const bytes=Uint8Array.from(atob(s),c=>c.charCodeAt(0))
@@ -227,7 +230,7 @@ function complete(text){
  out.value=startText+s
  mode('ready',s?readyMessage():'No speech detected')
  if(!s)return
- if(opts.remember)save('history',[s,...read('history')||[]].slice(0,30))
+ if(opts.remember)save('history',[s,...read('history')||[]].slice(0,android?300:30))
  if(ime){if(android.insert(s))out.value='';else statusText('No active text field')}
  if(shortcut&&opts.auto)desktop.paste(s).then(statusText).catch(()=>statusText('Paste failed. Copy the transcript manually.'))
 }
@@ -263,6 +266,7 @@ if(desktop){
  desktop.toggle(()=>state==='recording'?stop():start(true))
 }
 if(android){
+ $('remember').parentNode.lastChild.textContent=' Save the last 300 transcripts on this phone'
  if(!ime&&android.supportsBubble()){
   $('floatSetup').hidden=false
   $('enable').textContent='Alternative: Boltz voice keyboard'

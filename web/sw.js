@@ -1,4 +1,4 @@
-const key='boltz-shell-v6'
+const key='boltz-shell-v7'
 self.addEventListener('install',event=>event.waitUntil(caches.open(key).then(c=>c.addAll(['./dictate.html','./app.js','./app.css','./clean.js','./engine.js','./icon.svg','./icon.png','./font.woff2','./manifest.webmanifest','./fast.wasm','./tinyasr.wasm'])).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',e=>{

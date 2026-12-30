@@ -1,17 +1,25 @@
 package in.boltzvoice.ime;
 import android.app.Activity;
 import android.os.Bundle;
+import android.widget.FrameLayout;
 public final class MainActivity extends Activity {
   private VoiceView view;
   @Override public void onCreate(Bundle b){
-    super.onCreate(b);view=new VoiceView(this,null);setContentView(view);
-    view.setOnApplyWindowInsetsListener((v,i)->{
-      v.setPadding(0,i.getSystemWindowInsetTop(),0,i.getSystemWindowInsetBottom());return i;
+    super.onCreate(b);
+    FrameLayout frame=new FrameLayout(this);
+    frame.setBackgroundColor(0xff101114);
+    frame.setOnApplyWindowInsetsListener((v,i)->{
+      v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;
     });
-    if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=0)
-      requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},11);
+    view=new VoiceView(this,null);frame.addView(view,new FrameLayout.LayoutParams(-1,-1));setContentView(frame);
+  }
+  @Override public void onRequestPermissionsResult(int code,String[] p,int[] r){
+    super.onRequestPermissionsResult(code,p,r);view.send("window.checkFloating?.()");
+  }
+  @Override public void onBackPressed(){
+    view.evaluateJavascript("window.backPage?.()",result->{if(!"true".equals(result))finish();});
   }
   @Override public void onResume(){super.onResume();view.send("window.checkFloating?.()");}
-  @Override public void onPause(){view.stop();view.send("stop(true)");super.onPause();}
+  @Override public void onPause(){view.stop();view.send("window.stopRecording?.()");super.onPause();}
   @Override public void onDestroy(){view.dispose();super.onDestroy();}
 }
