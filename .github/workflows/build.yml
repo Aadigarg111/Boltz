@@ -1,7 +1,7 @@
 name: Boltz preview builds
 on:
   push:
-    branches: [main]
+    branches: [main, preview/boltz-voice]
     tags: ['v*']
   workflow_dispatch:
 permissions:
@@ -25,3 +25,64 @@ jobs:
         with:
           name: Boltz-Web
           path: dist
+  desktop:
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - target: win32-x64
+            os: ubuntu-latest
+          - target: linux-x64
+            os: ubuntu-latest
+          - target: darwin-arm64
+            os: macos-latest
+          - target: darwin-x64
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.target == 'win32-x64'
+        run: sudo apt-get update && sudo apt-get install -y nsis
+      - run: |
+          bash scripts/models.sh
+          python3 scripts/runtime.py "${{ matrix.target }}"
+          python3 scripts/desktop.py runtime out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Boltz-${{ matrix.target }}
+          path: out/Boltz-*
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          bash scripts/models.sh
+          bash scripts/android.sh "$PWD/Boltz-Android.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Boltz-Android
+          path: Boltz-Android.apk
+  release:
+    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release 0.2]')
+    needs: [desktop, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Boltz-*
+          path: packages
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd packages
+          sha256sum Boltz-* > SHA256SUMS
+          gh release create v0.2.0 Boltz-* SHA256SUMS --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "Boltz 0.2" --notes "Preview builds with a floating Android mic, offline editor and transcript export. Windows is unsigned, macOS is ad hoc signed, and Android uses a preview key."
