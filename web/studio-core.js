@@ -2,16 +2,18 @@
 // 12-second audio window; timestamps are approximate, not word-aligned.
 (function(root){
   const RATE=16000, WINDOW=12*RATE, MAX_SECONDS=300, MAX_BYTES=50*1024*1024;
-  function recognize(engine, audio, language, onCue=()=>{}){
+  function recognize(engine, audio, language, onCue=()=>{}, startFrame=0){
+    if(!Number.isInteger(startFrame)||startFrame<0||startFrame>audio.length||
+        (startFrame!==audio.length&&startFrame%WINDOW!==0))throw Error('Invalid resume checkpoint');
     const cues=[];
-    for(let i=0;i<audio.length;i+=WINDOW){
+    for(let i=startFrame;i<audio.length;i+=WINDOW){
       const end=Math.min(i+WINDOW,audio.length);
       engine.start(language);
       try{
         for(let j=i;j<end;j+=1600)engine.push(audio.subarray(j,Math.min(j+1600,end)));
         const text=engine.finish().trim();
         if(text){const cue={start:i/RATE,end:end/RATE,text}; cues.push(cue);}
-        onCue({cue:text?cues[cues.length-1]:null,progress:end/audio.length});
+        onCue({cue:text?cues[cues.length-1]:null,progress:end/audio.length,processedFrames:end,totalFrames:audio.length});
       }finally{engine.cancel();}
     }
     return cues;
