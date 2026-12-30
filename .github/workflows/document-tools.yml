@@ -1,0 +1,30 @@
+name: Document Lab browser tests
+on:
+  pull_request:
+    paths: ['web/document-tools*','tests/document-tools.cjs','tests/document-pdf.py','.github/workflows/document-tools.yml']
+  push:
+    branches: [main]
+    paths: ['web/document-tools*','tests/document-tools.cjs','tests/document-pdf.py','.github/workflows/document-tools.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          npm install --no-save --ignore-scripts playwright@1.62.1
+          npx playwright install --with-deps chromium
+          python -m pip install pypdf==5.4.0 Pillow==11.1.0
+          node --check web/document-tools.js
+          node tests/document-tools.cjs
+          python tests/document-pdf.py
