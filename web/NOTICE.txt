@@ -1,4 +1,37 @@
-Boltz 0.3.0 preview
-TinyASR WASM (standard and relaxed SIMD), TinyPar and TinyASR English / Hindi language models, unmodified, from https://github.com/dkaraush/tinyasr and https://dkaraush.github.io/tinyasr/ under Apache 2.0. See TinyASR-LICENSE.txt. The JavaScript interface in engine.js is an adaptation of the project's browser example.
-Silero VAD from https://github.com/snakers4/silero-vad under MIT. See Silero-LICENSE.txt.
-Manrope variable Latin from Fontsource, Open Font License 1.1. See Manrope-LICENSE.txt.
+Boltz preview — third-party notices for the web and shared local assets
+
+TinyASR / TinyPar
+Upstream: https://github.com/dkaraush/tinyasr
+Model download revision: c2e03f26442ab2e4b9e14c3919a85eede2f86d84
+https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84
+
+Bundled speech assets:
+- tinyasr.wasm and fast.wasm (WebAssembly recognition)
+- en-ru-uk.tzf.gz (English, Russian, Ukrainian)
+- hi-mr-ur.tzf.gz (Hindi, Marathi, Urdu)
+- tinypar.tpar.gz (paragraph splitting)
+- silero_vad.onnx.gz (voice activity detection; see below)
+
+The build checks the engine and model asset SHA-256 hashes recorded in
+scripts/engine.sha256. TinyASR's upstream README identifies the library and
+its model files as Apache License 2.0. See TinyASR-LICENSE.txt for the
+included license text. Boltz's engine.js adapts TinyASR's browser interface.
+Boltz's Hinglish option uses the Hindi pack with separate Roman-text rules.
+
+Upstream training-data attribution: TinyASR's README identifies YODAS v3
+(ESPnet, CC BY 3.0) as a primary training corpus and refers readers to the
+dataset card for per-source attribution:
+https://huggingface.co/datasets/espnet/yodas3
+https://creativecommons.org/licenses/by/3.0/
+Boltz distributes the selected model archives, not the training corpus.
+
+Silero VAD
+https://github.com/snakers4/silero-vad
+Copyright (c) 2020-present Silero Team. MIT License.
+See Silero-LICENSE.txt.
+
+Manrope Variable, Latin (font.woff2)
+Source attribution: Fontsource (https://fontsource.org/fonts/manrope/about).
+Bundled font metadata: Version 4.504, weight axis 200–800.
+Copyright 2019 The Manrope Project Authors (https://github.com/sharanda/manrope).
+SIL Open Font License 1.1. See Manrope-LICENSE.txt.
