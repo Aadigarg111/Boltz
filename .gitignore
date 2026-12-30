@@ -1,0 +1,12 @@
+.DS_Store
+*.jks
+*.p12
+*.keystore
+*.idsig
+*.pyc
+__pycache__/
+dist/
+out/
+runtime/
+.env*
+web/models/

@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Boltz · Dictate</title><link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="app.css"></head>
+<body><main>
+<header><a id="home" href="./"><img src="icon.svg" width="36" alt="">Boltz</a><button id="showHistory">History</button><button id="gear">Settings</button></header>
+<section class="controls"><select aria-label="Dictation language" id="language"><option value="en">English</option><option value="hinglish">Hinglish · Beta</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option><option value="ur">اردو</option><option value="ru">Русский</option><option value="uk">Українська</option></select><select id="style" aria-label="Writing style"><option value="clean">Polished</option><option value="chat">Casual</option><option value="list">Bullet list</option><option value="raw">Verbatim</option></select></section>
+<section class="paper"><textarea id="out" dir="auto" placeholder="Your words will appear here as you speak." aria-label="Transcript"></textarea>
+<footer><button id="erase">Clear</button><button id="format">Clean up</button><button id="copy">Copy</button></footer></section>
+<div id="status" role="status">Preparing TinyASR…</div>
+<div class="actions"><button id="cancel" hidden>Cancel</button><button class="primary" id="mic" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3"/></svg><span>Start dictation</span></button><button id="other" hidden>Switch keyboard</button><button id="backspace" hidden>⌫</button></div>
+<p id="hint">Tap once to start, then tap again to finish.</p><button id="enable" hidden>Set up voice keyboard</button>
+<dialog id="panel"><form method="dialog"><button>Done</button></form><h2>Settings</h2><label><input type="checkbox" id="filler" checked> Remove fillers like “um” and “uh”</label><label><input type="checkbox" id="commands" checked> Spoken punctuation and line breaks</label>
+<p>Say “new line”, “new paragraph”, “comma”, “full stop”, “question mark”, “exclamation mark” or “bullet point”.</p>
+<label><input type="checkbox" id="remember"> Save the last 30 transcripts on this device</label>
+<label>Dictionary<textarea id="dictionary" placeholder="git hub=GitHub"></textarea></label><label>Snippets<textarea id="snippets" placeholder="my signature=Thanks,\nAadi"></textarea></label><p>Use one phrase=replacement per line. Type \n for a line break. Verbatim mode skips all edits.</p>
+<label id="autoLabel" hidden><input id="auto" type="checkbox" checked> Paste shortcut dictations into the active app</label><p id="desktopNote"></p>
+</dialog>
+<dialog id="historyPanel"><form method="dialog"><button>Done</button></form><h2>History</h2><div id="items"></div><button id="clearHistory">Delete all history</button></dialog>
+</main><script src="clean.js"></script><script src="engine.js"></script><script src="app.js"></script></body></html>

@@ -1,0 +1,11 @@
+const clean=require('../web/clean.js'),eq=require('assert').strictEqual
+eq(clean('Um, can you uh, send it?'),'Can you send it?')
+eq(clean('Mumbai and hummingbirds'),'Mumbai and hummingbirds.')
+eq(clean('um, uh.'),'')
+eq(clean('hello',{style:'chat'}),'hello')
+eq(clean('um, hi.',{style:'raw'}),'um, hi.')
+eq(clean('my sign off.',{snippets:'my sign off=Regards,\\nAadi'}),'Regards,\nAadi')
+eq(clean('open git hub.',{dictionary:'git hub=GitHub'}),'Open GitHub.')
+eq(clean('कल meeting है।',{language:'hinglish'}),'Kal meeting hai.')
+eq(clean('tea next item milk.',{style:'list'}),'• tea\n• milk')
+eq(clean('hey comma everyone new line thanks'),'Hey, everyone\nthanks.')

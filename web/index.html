@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfbff">
+<meta name="description" content="Boltz turns speech into clean text on your device. Dictate in English, Hindi, Marathi, Urdu, Russian, Ukrainian and experimental Roman Hinglish.">
+<title>Boltz — Offline voice typing</title><link rel="icon" href="icon.svg"><link rel="preload" href="font.woff2" as="font" crossorigin><link rel="stylesheet" href="landing.css">
+</head>
+<body id="top">
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></symbol>
+<symbol id="get" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="brand" viewBox="0 0 40 40"><path d="M3 17v7m8-16v24M20 3v34m9-27v19m8-13v7" stroke-width="4.7"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M15 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1"/></symbol>
+</defs></svg>
+<header class="wrap"><a class="logo" href="#top"><svg><use href="#brand"/></svg>Boltz</a><nav id="nav"><a href="#features">Features</a><a href="#languages">Languages</a><a href="#downloads">Downloads</a><a href="#faq">FAQ</a></nav><a class="btn dark small" href="dictate.html">Open app</a><button id="menu" aria-label="Toggle menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button></header>
+<main>
+<section class="hero">
+<canvas id="silk" aria-hidden="true"></canvas>
+<div class="pitch">
+<div class="tag"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="4"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>Offline voice typing</div>
+<h1>Just speak.<br><span>Boltz types.</span></h1>
+<p>Turn your voice into clean, ready-to-send text.<br>On your device, even without Wi-Fi.</p>
+<div class="cta"><a class="btn violet" href="#downloads"><svg><use href="#get"/></svg><span id="downloadTitle">Download Boltz</span></a><a class="btn light" href="dictate.html"><svg><use href="#mic"/></svg>Try in browser</a></div>
+</div>
+<div class="example" aria-label="Interactive sample dictation">
+<div class="sample"><span id="dictation">Let's meet at five for coffee.</span><button id="copySample" aria-label="Copy example"><svg><use href="#copy"/></svg></button></div>
+<button id="play" aria-label="Replay sample animation"><span class="playcircle"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7Z" fill="currentColor"/></svg></span><span id="wave"></span><span class="time">0:04</span></button>
+</div>
+</section>
+<section class="work wrap" id="features">
+<div class="intro"><span class="label">Speech cleanup</span><h2>Keep the thought.<br>Drop the “ums”.</h2><p>Pause or hesitate mid-sentence. Boltz removes common fillers as you finish. Pick Verbatim when every word matters.</p><a class="textlink" href="dictate.html">Open the editor</a></div>
+<div class="lab"><div class="tabs"><button aria-pressed="true" data-example="0">Message</button><button aria-pressed="false" data-example="1">Hinglish</button><button aria-pressed="false" data-example="2">List</button></div>
+<label for="spoken">What you say</label><textarea id="spoken" rows="3"></textarea>
+<div class="result"><b>What Boltz writes</b><div id="written"></div></div></div>
+</section>
+<section class="langs" id="languages"><div class="wrap"><span class="label">Languages</span><h2>Bolo, your way.</h2><p>Choose a language before recording. Try Hinglish for Hindi in Roman letters with English words mixed in.</p><div id="cards"><button aria-pressed="true">English</button><button>हिन्दी</button><button>Hinglish</button><button>मराठी</button><button>اردو</button><button>Українська</button><button>Русский</button></div><blockquote id="phrase" dir="auto">Can we talk tomorrow?</blockquote><a href="dictate.html" id="tryLanguage" class="btn light"><svg><use href="#mic"/></svg>Try English</a></div></section>
+<section class="wrap work" id="downloads"><div class="intro"><span class="label">Downloads · Preview</span><h2>Take Boltz<br>with you.</h2><p>Desktop and Android builds include both voice packs. The web app caches packs as space allows. On low storage, switching languages can replace a previous pack.</p><p class="meta">These are early test builds. Windows is unsigned, Android uses a preview key, and macOS is not notarized.</p></div>
+<div id="platforms">
+<a data-file="Boltz-Setup-x64.exe"><span>Windows<small>x64 installer · EXE</small></span></a>
+<a data-file="Boltz-Android.apk"><span>Android<small>Android 9+ · Voice keyboard APK</small></span></a>
+<a data-file="Boltz-macOS-arm64.zip"><span>macOS<small>Apple silicon · ZIP</small></span></a>
+<a data-file="Boltz-macOS-x64.zip"><span>macOS<small>Intel · ZIP</small></span></a>
+<a data-file="Boltz-Linux-x64.tar.gz"><span>Linux<small>x64 · TAR.GZ</small></span></a>
+<a href="dictate.html"><span>iPhone &amp; iPad<small>Open in Safari and add to Home Screen</small></span><svg><use href="#mic"/></svg></a>
+</div></section>
+<section class="wrap faq" id="faq"><h2>Questions?</h2>
+<details><summary>How do I dictate into another app?</summary><p>Leave Boltz open on desktop. Focus the text field and press Ctrl + Shift + Space, or Cmd + Shift + Space on Mac. Press again to finish. Auto-paste replaces your clipboard. On Mac, allow Accessibility access. On Linux, automatic paste uses xdotool on X11. Use Copy on Wayland.</p></details>
+<details><summary>How do I set up the Android keyboard?</summary><p>Open Boltz, allow microphone access, and tap Set up voice keyboard. Enable Boltz Voice, then choose it from the keyboard picker in a text field. Tap Speak, then Insert. A recent Android System WebView is required.</p></details>
+<details><summary>Does my voice leave this device?</summary><p>TinyASR processes speech locally. Audio stays in memory during dictation. Transcript history is optional and stored on your device. The web version needs an initial connection to load the app and each language pack. Browser storage can be cleared by your device.</p></details>
+<details><summary>Can I add my own words and shortcuts?</summary><p>Yes. In Settings, type “git hub=GitHub” in Dictionary, or add a phrase like “my sign off=Thanks, Aadi” to Snippets. You can also say “new line”, “question mark” and “comma”.</p></details>
+<details><summary>What works on iPhone and iPad?</summary><p>Dictate inside the web editor and copy your text into another app. This preview does not include a system-wide iOS keyboard. Use a current Safari version with WebAssembly SIMD and microphone support.</p></details>
+</section>
+</main><footer class="wrap"><a class="logo" href="#top"><svg><use href="#brand"/></svg>Boltz</a><a href="NOTICE.txt">Credits &amp; licenses</a></footer>
+<script src="clean.js"></script><script src="downloads.js"></script><script src="landing.js"></script></body></html>
