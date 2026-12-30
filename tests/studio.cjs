@@ -6,6 +6,20 @@ const updates=[];
 const cues=C.recognize(fake,audio,'en',x=>updates.push(x));
 assert.deepEqual(cues,[{start:0,end:12,text:'one'},{start:12,end:12.05,text:'two'}]);
 assert.equal(updates.at(-1).progress,1);
+assert.deepEqual(updates.map(x=>x.processedFrames),[C.WINDOW,C.WINDOW+800]);
+assert.deepEqual(updates.map(x=>x.totalFrames),[audio.length,audio.length]);
+const resumedEngine={...fake,n:0};
+const resumedUpdates=[];
+assert.deepEqual(C.recognize(resumedEngine,audio,'en',x=>resumedUpdates.push(x),C.WINDOW),
+ [{start:12,end:12.05,text:'one'}]);
+assert.equal(resumedUpdates[0].processedFrames,audio.length);
+assert.equal(resumedUpdates[0].progress,1);
+for(const offset of [-1,1,C.WINDOW+1,audio.length+1,1.5,NaN])assert.throws(()=>C.recognize(resumedEngine,audio,'en',()=>{},offset),/checkpoint/);
+const silent={...fake,n:0,finish(){return '  '}};
+const silentUpdates=[];
+assert.deepEqual(C.recognize(silent,audio,'en',x=>silentUpdates.push(x)),[]);
+assert.equal(silentUpdates[0].cue,null);
+assert.equal(silentUpdates[0].processedFrames,C.WINDOW);
 assert.equal(C.stamp(3661.123),'01:01:01,123');
 assert.equal(C.exportCues(cues,'txt'),'one\ntwo');
 assert.equal(C.exportCues(cues,'srt'),'1\n00:00:00,000 --> 00:00:12,000\none\n\n2\n00:00:12,000 --> 00:00:12,050\ntwo\n');
@@ -21,5 +35,9 @@ if(process.argv.includes('--speech')){
  const actual=C.recognize(model,speech,'en');
  console.log(C.exportCues(actual,'vtt'));
  assert.match(C.exportCues(actual,'txt'),/meet tomorrow morning/i);
- console.log('Actual locally generated speech and TinyASR captions passed');
+ const twoWindows=new Float32Array(C.WINDOW*2);
+ twoWindows.set(speech,C.WINDOW);
+ const resumed=C.recognize(model,twoWindows,'en',()=>{},C.WINDOW);
+ assert.deepEqual(resumed,[{start:12,end:24,text:'Let us meet tomorrow morning.'}]);
+ console.log('Actual locally generated speech, TinyASR captions and second-window resume passed');
 }
