@@ -60,3 +60,39 @@ body:not(.bubble){background:#101010}body:not(.bubble) .primary,#configure,#open
 .bubble.on #elapsed{font-size:11px;margin-right:0}
 .bubble.on #meter{max-width:70px;margin-right:0;gap:1px;overflow:hidden}
 .bubble.on #meter i{flex:1;min-width:1px;max-width:2px}
+
+/* Full editor only: preserve the native compact IME/floating overlay geometry. */
+body:not(.bubble):not(.ime) header button,
+body:not(.bubble):not(.ime) footer button,
+body:not(.bubble):not(.ime) select,
+body:not(.bubble):not(.ime) dialog button,
+body:not(.bubble):not(.ime) #cancel{min-height:44px;min-width:44px}
+body:not(.bubble):not(.ime) button:focus-visible,
+body:not(.bubble):not(.ime) select:focus-visible,
+body:not(.bubble):not(.ime) a:focus-visible,
+body:not(.bubble):not(.ime) input:focus-visible{outline:2px solid #ffaf82;outline-offset:3px}
+body:not(.bubble):not(.ime) textarea:focus-visible{outline:2px solid #ffaf82;outline-offset:-2px;border-radius:10px}
+body:not(.bubble):not(.ime) textarea::placeholder{color:#a49f9b;opacity:1}
+body:not(.bubble):not(.ime) #out{caret-color:#ffad81}
+body:not(.bubble):not(.ime) #status{font-weight:650;max-width:100%;margin-inline:auto;overflow-wrap:anywhere}
+body:not(.bubble):not(.ime) #progress{appearance:none;height:8px;overflow:hidden;border:0;border-radius:8px;background:#3b322d}
+body:not(.bubble):not(.ime) #progress::-webkit-progress-bar{background:#3b322d;border-radius:8px}
+body:not(.bubble):not(.ime) #progress::-webkit-progress-value{background:#ff7839;border-radius:8px}
+body:not(.bubble):not(.ime) #progress::-moz-progress-bar{background:#ff7839;border-radius:8px}
+body:not(.bubble):not(.ime) #meter{color:#ffa875}
+body:not(.bubble):not(.ime) dialog{width:min(520px,calc(100% - 24px));max-height:min(86svh,740px);overflow:auto;overscroll-behavior:contain}
+body:not(.bubble):not(.ime) dialog button{background:#2e2926;border-color:#ffffff20}
+body:not(.bubble):not(.ime) dialog #openSettings{background:#ff7839;color:#18100d}
+body:not(.bubble):not(.ime) dialog label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px;min-height:44px;margin:8px 0}
+body:not(.bubble):not(.ime) dialog input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#ff7839}
+body:not(.bubble):not(.ime) #hint{max-width:380px;margin:12px auto 0;color:#b6afaa}
+@media(max-width:490px){
+ body:not(.bubble):not(.ime) main{padding-top:max(16px,env(safe-area-inset-top,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-bottom:max(24px,env(safe-area-inset-bottom,0px));padding-left:max(12px,env(safe-area-inset-left,0px))}
+ body.on:not(.bubble):not(.ime) .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;width:min(360px,100%);margin-inline:auto;align-items:center}
+ body.on:not(.bubble):not(.ime) #meter{grid-row:1;grid-column:1;justify-self:end}
+ body.on:not(.bubble):not(.ime) #elapsed{grid-row:1;grid-column:2;justify-self:start}
+ body.on:not(.bubble):not(.ime) #cancel{grid-row:2;grid-column:1;width:100%;min-height:50px}
+ body.on:not(.bubble):not(.ime) #mic{grid-row:2;grid-column:2;width:100%;min-height:50px;padding:10px 12px;gap:8px}
+ body.on:not(.bubble):not(.ime) #mic span{display:inline}
+}
+@media(prefers-reduced-motion:reduce){body:not(.bubble):not(.ime) #meter i{transition:none}}
