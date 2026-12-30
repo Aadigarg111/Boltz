@@ -21,6 +21,14 @@ public final class FloatingMic extends AccessibilityService {
   private final Handler main = new Handler(Looper.getMainLooper());
   private final Runnable expire = () -> discard();
   private boolean shown;
+  // Some keyboards animate after the window event or close without ending input.
+  private final Runnable check = new Runnable(){
+    public void run(){
+      main.removeCallbacks(this);
+      refresh();
+      if(wm!=null && eligible())main.postDelayed(this,shown?220:450);
+    }
+  };
   private volatile long session;
   private volatile boolean allowed;
   private final BroadcastReceiver screen = new BroadcastReceiver(){
@@ -29,14 +37,14 @@ public final class FloatingMic extends AccessibilityService {
   @Override protected void onServiceConnected(){
     wm=getSystemService(WindowManager.class);
     registerReceiver(screen,new IntentFilter(Intent.ACTION_SCREEN_OFF),RECEIVER_NOT_EXPORTED);
-    refresh();
+    main.post(check);
   }
   @Override public InputMethod onCreateInputMethod(){
     return new InputMethod(this){
       @Override public void onStartInput(EditorInfo info,boolean restarting){
         super.onStartInput(info,restarting);
         hide();
-        main.post(()->refresh());
+        main.post(check);
       }
       @Override public void onFinishInput(){
         hide();
@@ -44,7 +52,7 @@ public final class FloatingMic extends AccessibilityService {
       }
     };
   }
-  public void onAccessibilityEvent(AccessibilityEvent e){refresh();}
+  public void onAccessibilityEvent(AccessibilityEvent e){main.removeCallbacks(check);main.post(check);}
   public void onInterrupt(){hide();}
   private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
   private boolean eligible(){
@@ -86,7 +94,7 @@ public final class FloatingMic extends AccessibilityService {
       layout.setFitInsetsTypes(0);
       layout.x=dp(14);
     }
-    int y=Math.max(dp(24),top-dp(215));
+    int y=Math.max(dp(24),top-dp(164));
     if(shown && y==layout.y)return;
     layout.y=y;
     try{
@@ -117,7 +125,8 @@ public final class FloatingMic extends AccessibilityService {
   void expand(boolean active){
     main.post(()->{
       if(layout==null)return;
-      layout.width=active?Math.min(dp(246),getResources().getDisplayMetrics().widthPixels-dp(24)):dp(56);
+      layout.width=active?Math.min(dp(322),getResources().getDisplayMetrics().widthPixels-dp(24)):dp(56);
+      layout.height=active?dp(132):dp(56);
       if(shown)wm.updateViewLayout(bubble,layout);
     });
   }

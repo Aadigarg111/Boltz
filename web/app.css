@@ -40,3 +40,10 @@ html:has(.bubble),body.bubble{background:transparent;min-height:0;overflow:hidde
 .bubble[data-state=loading] .primary:before,.bubble[data-state=finishing] .primary:before{content:'';width:16px;height:16px;border:2px solid #454551;border-top-color:white;border-radius:50%;animation:spin .7s linear infinite}
 .bubble[data-state=loading] .primary.waiting:before{border-top-color:#f58b6a}
 @keyframes spin{to{transform:rotate(1turn)}}
+#live{display:none}.bubble.on main{background:#191a1e;border-radius:22px;border:1px solid #49494e;overflow:hidden}
+.bubble.on #live{display:block;font:500 16px/21px system-ui;padding:5px 14px;height:74px;overflow-y:auto;overflow-wrap:anywhere;white-space:pre-wrap}
+.bubble.on .actions{height:56px;width:100%;border:none;padding-inline:6px}
+.bubble.on #meter{width:auto;max-width:125px}
+progress{display:block;width:min(350px,95%);height:6px;accent-color:#ff642a;margin:24px auto 0}
+body:not(.bubble){background:#101010}body:not(.bubble) .primary,#configure,#openSettings{background:#ff6527;color:#120e0c}body:not(.bubble) .paper,dialog,select,#floatSetup{background:#1a1a1b}
+#copy{background:#393432;color:#ffbb94}#status{color:#e9caba}

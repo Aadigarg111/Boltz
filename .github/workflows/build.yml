@@ -69,7 +69,7 @@ jobs:
           name: Boltz-Android
           path: Boltz-Android.apk
   release:
-    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release 0.2.1]')
+    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release 0.3.0]')
     needs: [desktop, android]
     runs-on: ubuntu-latest
     permissions:
@@ -85,4 +85,4 @@ jobs:
         run: |
           cd packages
           sha256sum Boltz-* > SHA256SUMS
-          gh release create v0.2.1 Boltz-* SHA256SUMS --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "Boltz 0.2.1" --notes "Preview builds with a floating Android mic, offline editor and transcript export. Windows is unsigned, macOS is ad hoc signed, and Android uses a preview key."
+          gh release create v0.3.0 Boltz-* SHA256SUMS --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "Boltz 0.3.0" --notes "Preview builds with a floating Android mic, offline editor and transcript export. Windows is unsigned, macOS is ad hoc signed, and Android uses a preview key."

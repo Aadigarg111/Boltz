@@ -24,6 +24,8 @@ const readyMessage=()=>volatilePack?'Ready · Low storage, pack available for th
 let state='idle',active='',worker,stream,context,node,shortcut=false,startText='',timer,generation=0,raw=''
 function mode(next,msg){
  state=next;statusText(msg)
+ if(next!=='loading')$('progress').hidden=true
+ if(bubble&&next==='recording')$('live').textContent='Listening…'
  const recording=state==='recording',busy=state!=='ready'
  document.body.classList.toggle('on',recording)
  mic.disabled=busy&&!recording&&!(bubble&&state==='loading')
@@ -63,23 +65,54 @@ async function resource(path){
  if(!res.ok)throw Error('Cannot load '+path)
  return new Uint8Array(await res.arrayBuffer())
 }
-async function model(name){
+const sizes={'silero_vad.onnx.gz':1936861,'tinypar.tpar.gz':714848,'en-ru-uk.tzf.gz':33400935,'hi-mr-ur.tzf.gz':31845599}
+function tracker(gen,pack){
+ const total=sizes[pack]+1936861+714848,loaded={}
+ let last=-1
+ return (name,n)=>{
+  if(gen!==generation||state!=='loading')return
+  loaded[name]=n
+  const bytes=Object.values(loaded).reduce((a,b)=>a+b,0),pct=Math.floor(bytes*100/total)
+  if(pct===last)return
+  last=pct
+  $('progress').hidden=false;$('progress').value=pct
+  statusText(pct===100?'100% · Starting speech recognition…':'Loading voice pack · '+pct+'% · '+(bytes/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB')
+ }
+}
+async function download(key,name,track){
+ const controller=new AbortController()
+ let timer
+ function reset(){clearTimeout(timer);timer=setTimeout(()=>controller.abort(),25000)}
+ reset()
+ try{
+  const r=await fetch(key,{signal:controller.signal})
+  if(!r.ok)throw Error('Download failed ('+r.status+')')
+  const reader=r.body.getReader(),data=new Uint8Array(sizes[name])
+  let n=0
+  while(true){
+   const {done,value}=await reader.read()
+   if(done)break
+   reset();data.set(value,n);n+=value.length;track(name,n)
+  }
+  if(n!==data.length||data[0]!==31)throw Error('Incomplete download')
+  return data
+ }catch(e){throw controller.signal.aborted?Error('Download stalled'):e}
+ finally{clearTimeout(timer)}
+}
+async function model(name,track){
  let data
  if(native)data=await resource('models/'+name+'.bin')
  else{
   const cache=await window.caches?.open('boltz-voice-2').catch(()=>null),key='./models/'+name+'.bin'
   const found=await cache?.match(key)
   if(found)data=new Uint8Array(await found.arrayBuffer())
+  if(data?.length===sizes[name]&&data[0]===31)track(name,data.length)
   else{
-   statusText('Downloading the offline language pack…')
-   const r=await fetch(key)
-   if(!r.ok)throw Error('Language pack download failed')
-   data=new Uint8Array(await r.arrayBuffer())
-   if(data[0]!==31)throw Error('Invalid pack')
+   data=await download(key,name,track)
    if(!cache){volatilePack=true;return data}
    try{await cache.put(key,new Response(data))}
    catch(error){
-    if(error.name!=='QuotaExceededError')throw error
+    if(error.name!=='QuotaExceededError'){volatilePack=true;return data}
     // Evict only an unused Boltz pack. Never clear user history or unrelated caches.
     if(name.includes('.tzf')){
       for(const f of Object.values(packs))if(f!==name)await cache.delete('./models/'+f+'.bin')
@@ -116,9 +149,11 @@ async function prepare(){
  const key=['hi','hinglish','mr','ur'].includes($('language').value)?'hi-mr-ur':'en-ru-uk'
  if(active===key&&worker){mode('ready',readyMessage());return}
  volatilePack=false;active='';worker?.terminate();worker=null
- mode('loading','Loading TinyASR…')
+ mode('loading','Loading voice pack…')
  try{
-  const [wasm, ...files]=await Promise.all([resource('fast.wasm').then(b=>WebAssembly.validate(b)?b:resource('tinyasr.wasm')),model('silero_vad.onnx.gz'),model(packs[key]),model('tinypar.tpar.gz')])
+  const track=tracker(gen,packs[key])
+  if(!native)track('start',0)
+  const [wasm, ...files]=await Promise.all([resource('fast.wasm').then(b=>WebAssembly.validate(b)?b:resource('tinyasr.wasm')),model('silero_vad.onnx.gz',track),model(packs[key],track),model('tinypar.tpar.gz',track)])
   if(gen!==generation)return
   const url=URL.createObjectURL(new Blob([SpeechEngine.toString(),'\n(',workerBody.toString(),')()'],{type:'text/javascript'}))
   const w=worker=new Worker(url)
@@ -128,7 +163,12 @@ async function prepare(){
    if(d.type==='ready'){URL.revokeObjectURL(url);active=key;mode('ready',readyMessage());if(waiting){waiting=false;start()}return}
    if(d.type==='error'){fail(d.text);return}
    if(d.id!==recordID||(state!=='recording'&&state!=='finishing'))return
-   if(d.type==='text'&&d.text){out.value=startText+d.text;out.scrollTop=out.scrollHeight}
+   if(d.type==='text'&&d.text){
+    if(bubble){
+     $('live').textContent=$('language').value==='hinglish'?roman(d.text):d.text
+     $('live').scrollTop=$('live').scrollHeight
+    }
+    out.value=startText+d.text;out.scrollTop=out.scrollHeight}
    if(d.type==='done')complete(d.text)
   }
   w.postMessage({type:'load',wasm,files},[wasm,...files].map(b=>b.buffer))
