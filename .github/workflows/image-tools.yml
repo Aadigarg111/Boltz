@@ -1,0 +1,25 @@
+name: Image Lab browser tests
+on:
+  pull_request:
+    paths: ['web/image-tools*', 'tests/image-tools.cjs', '.github/workflows/image-tools.yml']
+  push:
+    branches: [main]
+    paths: ['web/image-tools*', 'tests/image-tools.cjs', '.github/workflows/image-tools.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          npm install --no-save --ignore-scripts playwright@1.62.1
+          npx playwright install --with-deps chromium
+          node --check web/image-tools.js
+          node tests/image-tools.cjs
