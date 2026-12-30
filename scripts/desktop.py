@@ -1,6 +1,8 @@
 from pathlib import Path
-import shutil,sys,subprocess,plistlib,os
+import shutil,sys,subprocess,plistlib,os,json,re
 from stage import stage
+version=json.loads(Path('desktop/package.json').read_text())['version']
+if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',version):raise ValueError('Desktop release version must be numeric x.y.z')
 root=Path(sys.argv[1]).resolve()
 out=Path(sys.argv[2]).resolve()
 out.mkdir(exist_ok=True,parents=True)
@@ -26,7 +28,7 @@ for d in root.glob('electron-v40.0.0-*'):
   with clean.open('w') as fp:
    for p in sorted(d.rglob('*'),key=lambda x:-len(x.parts)):
     fp.write(('RMDir' if p.is_dir() else 'Delete')+' "$INSTDIR\\'+str(p.relative_to(d)).replace('/','\\')+'"\n')
-  subprocess.run(['makensis','-V2','-DSOURCE='+str(d),'-DCLEANUP='+str(clean),'-DOUTPUT='+str(out/'Boltz-Setup-x64.exe'),'desktop/setup.nsi'],check=True)
+  subprocess.run(['makensis','-V2','-DVERSION='+version,'-DSOURCE='+str(d),'-DCLEANUP='+str(clean),'-DOUTPUT='+str(out/'Boltz-Setup-x64.exe'),'desktop/setup.nsi'],check=True)
  else:
   if (d/'electron').exists():(d/'electron').rename(d/'Boltz')
   subprocess.run(['tar','czf',str(out/'Boltz-Linux-x64.tar.gz'),'-C',str(d),'.'],check=True)
