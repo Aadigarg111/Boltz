@@ -13,6 +13,23 @@ const proc=spawn(process.execPath,[path.join(__dirname,'server.cjs')],{env:{...p
  const port=await new Promise((resolve,reject)=>{proc.stdout.on('data',d=>{const m=/listening on (\d+)/.exec(d);if(m)resolve(m[1]);});proc.on('exit',reject);setTimeout(()=>reject(Error('startup timeout')),5000).unref();});
  const url='http://127.0.0.1:'+port, headers={Authorization:'Bearer '+a.key};
  const fetcher=(route,opts={})=>fetch(url+route,{...opts,headers:{...headers,...opts.headers}});
+ const http=require('node:http');
+ function raw(target,fields={},parts=[],method='GET'){return new Promise((resolve,reject)=>{
+  const request=http.request({hostname:'127.0.0.1',port,path:target,method,headers:{...headers,...fields}},response=>{response.resume();response.on('end',()=>resolve(response.statusCode));});
+  request.on('error',reject);for(const part of parts)request.write(part);request.end();
+ });}
+ assert.equal(await raw('http://['),400);
+ assert.equal(await raw('/health',{Host:'other.example'}),400);
+ assert.equal(await raw('/v1/usage',{Origin:'https://other.example'}),403);
+ assert.equal((await fetcher('/v1/usage')).status,200);
+ assert.equal(await raw('/v1/transcribe',{'Content-Type':'application/octet-stream'},[Buffer.alloc(240000),Buffer.alloc(240002)],'POST'),413);
+ // An authenticated stalled upload cannot indefinitely block the sole worker slot.
+ await new Promise((resolve,reject)=>{
+  const request=http.request({hostname:'127.0.0.1',port,path:'/v1/transcribe',method:'POST',headers:{...headers,'Content-Type':'application/octet-stream','Content-Length':'100'}},response=>{response.resume();response.on('end',()=>{try{assert.equal(response.statusCode,408);resolve();}catch(e){reject(e)}});});
+  request.on('error',reject);request.write(Buffer.alloc(2));
+  setTimeout(()=>request.destroy(),12000).unref();
+ });
+ assert.equal((await fetcher('/v1/usage')).status,200);
  assert.equal((await fetch(url+'/v1/usage')).status,401);
  assert.equal((await fetch(url+'/v1/usage',{headers:{Authorization:a.key}})).status,401);
  assert.equal((await fetcher('/v1/speech',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+b.key},body:JSON.stringify({text:'x'})})).status,429);
