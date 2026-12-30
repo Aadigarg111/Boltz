@@ -1,7 +1,30 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Boltz Image Lab · Private image tools</title><link rel="icon" href="icon.png"><link rel="stylesheet" href="image-tools.css"></head><body>
-<header><a href="index.html" class="brand"><img src="icon.png" alt="" width="36" height="36">Boltz <span>Image Lab</span></a><a href="index.html">Home ↗</a></header>
-<main><section class="hero"><p class="badge">LOCAL MEDIA WORKSPACE</p><h1>Small files.<br><em>Big possibilities.</em></h1><p>Crop, resize, compress and convert your photos directly on this device. No uploads, no account, no hidden credits.</p></section>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Boltz Image Lab · Private image tools</title><link rel="icon" href="icon.png"><link rel="stylesheet" href="image-tools.css">
+</head><body>
+<header><a href="index.html" class="brand"><img src="icon.png" alt="" width="36" height="36">Boltz <span>Image Lab</span></a><a href="tools.html">All tools ↗</a></header>
+<main><section class="hero"><p class="badge">LOCAL MEDIA WORKSPACE</p><h1>Small files.<br><em>Big possibilities.</em></h1><p>Crop, rotate, flip, resize, compress and convert your photos directly on this device. No uploads, no account, no hidden credits.</p></section>
 <section class="card"><h2>01 / Choose image</h2><label class="choose" for="file">Choose JPG, PNG or WebP<input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label><p id="source">Up to 20 MB, 16 megapixels, 8192 pixels per side. Animated input is not supported.</p><p id="status" role="status" aria-live="polite">Select an image to begin.</p></section>
-<div class="workspace"><section class="card"><h2>02 / Crop &amp; resize</h2><canvas id="preview" aria-label="Cropped image preview" hidden></canvas><fieldset id="controls" disabled><legend>Crop rectangle (source pixels)</legend><div class="grid"><label>Left<input id="x" type="number" step="1" min="0"></label><label>Top<input id="y" type="number" step="1" min="0"></label><label>Width<input id="cw" type="number" step="1" min="1"></label><label>Height<input id="ch" type="number" step="1" min="1"></label></div><button id="reset" type="button" class="secondary">Reset crop</button><h3>Output size (pixels)</h3><div class="grid"><label>Width<input id="w" type="number" min="1" max="8192" step="1"></label><label>Height<input id="h" type="number" min="1" max="8192" step="1"></label></div><label class="check"><input id="lock" type="checkbox" checked> Lock aspect ratio</label></fieldset></section>
+<div class="workspace">
+<section class="card">
+<h2>02 / Compose image</h2><canvas id="preview" aria-label="Cropped and oriented image preview" hidden></canvas><p id="preview-info" class="preview-info" aria-live="polite" hidden></p>
+<fieldset id="controls" disabled>
+<legend>Crop rectangle (source pixels)</legend>
+<label>Centered crop preset<select id="preset"><option value="custom">Custom crop</option><option value="full">Full image</option><option value="1:1">Square · 1:1</option><option value="4:3">Landscape · 4:3</option><option value="3:2">Photo · 3:2</option><option value="16:9">Wide · 16:9</option><option value="9:16">Story · 9:16</option></select></label>
+<p class="subtle">Preset ratios refer to the displayed orientation. Coordinates below refer to the original image.</p>
+<div class="grid"><label>Left<input id="x" type="number" step="1" min="0"></label><label>Top<input id="y" type="number" step="1" min="0"></label><label>Width<input id="cw" type="number" step="1" min="1"></label><label>Height<input id="ch" type="number" step="1" min="1"></label></div>
+<button id="reset" type="button" class="secondary">Reset crop</button>
+<div class="section-divider"><h3>Orientation</h3><p class="subtle">Rotate and flip the crop exactly as it appears in the preview.</p>
+<div class="transform-grid">
+<button type="button" class="transform" id="rotate-left"><span aria-hidden="true">↶</span> Rotate left</button>
+<button type="button" class="transform" id="rotate-right"><span aria-hidden="true">↷</span> Rotate right</button>
+<button type="button" class="transform" id="flip-h"><span aria-hidden="true">↔</span> Flip horizontal</button>
+<button type="button" class="transform" id="flip-v"><span aria-hidden="true">↕</span> Flip vertical</button>
+</div><button id="reset-orientation" type="button" class="secondary">Reset orientation</button></div>
+<div class="section-divider"><h3>Output size (pixels)</h3><div class="grid"><label>Width<input id="w" type="number" min="1" max="8192" step="1"></label><label>Height<input id="h" type="number" min="1" max="8192" step="1"></label></div><label class="check"><input id="lock" type="checkbox" checked> Lock aspect ratio</label></div>
+</fieldset></section>
 <section class="card"><h2>03 / Export</h2><fieldset id="export" disabled><label>Format<select id="format"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label><label>Quality <output id="q">80%</output><input id="quality" type="range" min="10" max="100" value="80"></label><p>JPEG uses a white background for transparent areas. PNG is lossless; quality control applies to JPEG/WebP only.</p><button id="generate" type="button">Create export</button><p id="result" aria-live="polite">Nothing exported yet.</p><a id="download" class="download" hidden>Download image ↓</a></fieldset><p class="hint">Canvas re-encoding creates a new file without copying original EXIF or GPS metadata. Browser encoders may add their own metadata. Check visual quality before sharing.</p></section></div>
-<footer>Local only · Your image remains in this tab until you close it. No external models or services.</footer></main><script src="image-tools.js"></script></body></html>
+<footer>Local only · Your image remains in this tab until you close it. No external models or services.</footer></main><script src="image-tools.js"></script>
+</body></html>
