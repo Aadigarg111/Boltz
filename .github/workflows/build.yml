@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: '24'
       - run: |
+          bash tests/android-signing.sh
           bash scripts/models.sh
           node tests/clean.cjs
           node tests/engine.cjs
@@ -69,38 +70,5 @@ jobs:
           bash scripts/android.sh "$PWD/Boltz-Android.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Boltz-Android
+          name: Boltz-Android-EPHEMERAL-PREVIEW
           path: Boltz-Android.apk
-  mobile-release:
-    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[android 0.4.1]')
-    needs: android
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: Boltz-Android
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sha256sum Boltz-Android.apk > SHA256SUMS
-          gh release create android-v0.4.1 Boltz-Android.apk SHA256SUMS --prerelease --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "Boltz for Android 0.4.1" --notes "Compact movable mic, accessibility setup and persisted position. Preview signing key differs from earlier builds; copy/export local transcripts before uninstalling. Physical device validation is still required."
-  release:
-    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release 0.3.0]')
-    needs: [desktop, android]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: Boltz-*
-          path: packages
-          merge-multiple: true
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cd packages
-          sha256sum Boltz-* > SHA256SUMS
-          gh release create v0.3.0 Boltz-* SHA256SUMS --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "Boltz 0.3.0" --notes "Preview builds with a floating Android mic, offline editor and transcript export. Windows is unsigned, macOS is ad hoc signed, and Android uses a preview key."
