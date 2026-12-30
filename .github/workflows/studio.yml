@@ -1,0 +1,38 @@
+name: Studio regression
+on:
+  pull_request:
+    paths: ['web/studio*','web/engine.js','web/*.wasm','tests/studio*','scripts/**','.github/workflows/studio.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  captions:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          node --check web/studio.js
+          node --check web/studio-worker.js
+          node tests/studio.cjs
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          ffmpeg -hide_banner -filters | grep flite
+          bash scripts/models.sh
+          node tests/studio.cjs --speech
+          bash scripts/site.sh dist
+          python3 scripts/stage.py staged
+          for file in studio.html studio.js studio-core.js studio-worker.js studio.css; do
+            test -f "dist/$file"
+            test -f "staged/$file"
+          done
+          test -s dist/models/en-ru-uk.tzf.gz.bin
+      - name: Install Chromium for browser integration
+        run: |
+          python3 -m pip install --user playwright==1.66.1
+          python3 -m playwright install --with-deps chromium
+      - run: python3 tests/studio-browser.py
