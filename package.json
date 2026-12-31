@@ -1,0 +1,9 @@
+{
+  "name": "boltz-transcript-cleanup",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@huggingface/tokenizers": "0.3.0",
+    "onnxruntime-node": "1.23.2"
+  }
+}

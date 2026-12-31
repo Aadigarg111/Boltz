@@ -317,7 +317,7 @@ async function complete(text){
   s=edit
  }else{
   s=clean(text,opts)
-  if(s&&opts.ai&&opts.style==='clean'){
+  if(s&&opts.ai&&opts.style==='clean'&&opts.language==='en'&&s.length<=1000){
    statusText('Cleaning up with AI…')
    const controller=cleanupRequest=new AbortController()
    const limit=setTimeout(()=>controller.abort(),8000)

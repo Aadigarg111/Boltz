@@ -12,3 +12,6 @@ runtime/
 web/models/
 
 /api-data/
+
+/node_modules/
+/cleanup-model/

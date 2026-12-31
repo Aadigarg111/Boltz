@@ -24,7 +24,7 @@ function voiceEdit(spoken,source=''){
  return null
 }
 async function improveText(text,language,signal){
- if(!text||text.length>4000)throw Error('Invalid length')
+ if(language!=='en'||!text||text.length>1000)throw Error('Invalid length')
  const response=await fetch('https://boltz.aadigarg.in/api/cleanup',{
   method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',redirect:'error',
   body:JSON.stringify({text,language}),signal

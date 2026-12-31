@@ -1,12 +1,56 @@
 {
- "buildCommand":"bash scripts/site.sh dist",
- "outputDirectory":"dist",
- "redirects":[
-  {"source":"/index.html","destination":"/","permanent":true}
- ],
- "headers":[
-  {"source":"/(tools|developers|studio|audio-tools|image-tools|document-tools).html","headers":[{"key":"X-Robots-Tag","value":"noindex"}]},
-  {"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},{"key":"Permissions-Policy","value":"microphone=(self), camera=(), geolocation=()"}]},
-  {"source":"/sw.js","headers":[{"key":"Cache-Control","value":"no-cache"}]}
- ]
+  "buildCommand": "bash scripts/correction.sh && bash scripts/site.sh dist",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(tools|developers|studio|audio-tools|image-tools|document-tools).html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self), camera=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    }
+  ],
+  "installCommand": "npm ci --ignore-scripts --no-audit --no-fund",
+  "functions": {
+    "api/cleanup.js": {
+      "includeFiles": "cleanup-model/**",
+      "excludeFiles": "node_modules/onnxruntime-node/bin/napi-v6/{darwin,win32,linux/arm64}/**",
+      "maxDuration": 12
+    }
+  }
 }
