@@ -40,8 +40,12 @@ const server=http.createServer(async(req,res)=>{
     assert(m.scroll<=m.viewport+1,'Horizontal overflow at '+width+': '+JSON.stringify(m));
     assert(m.cta.every(x=>x.x>=-1&&x.r<=m.viewport+1&&x.h>=44),'CTA clipped or too small at '+width);
     const badge=page.locator('.release-badge'),credit=page.locator('footer .maker-credit');
-    assert.equal(await badge.getAttribute('href'),'https://github.com/Aadigarg111/Boltz/releases/tag/v0.5.0');
-    assert.match(await badge.textContent(),/Just launched.*v0\.5\.0 Preview/);
+    assert.equal(await badge.evaluate(e=>e.tagName),'DIV');
+    assert.equal(await badge.getAttribute('href'),null);
+    assert.equal(await badge.locator('a,button,[tabindex]').count(),0,'Native-preview sticker is not interactive');
+    assert.equal(await badge.locator('.release-badge-count').textContent(),'02');
+    assert.equal(await badge.locator('strong').textContent(),'New native previews');
+    assert.equal(await badge.locator('.release-badge-copy>span').textContent(),'Windows & Android');
     assert.equal(await credit.getAttribute('href'),'https://aadigarg.in');
     assert.equal((await credit.textContent()).trim(),'Made by Aadi');
     for(const element of [badge,credit]){
