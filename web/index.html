@@ -2,8 +2,75 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Boltz — Private voice typing</title>
-<meta name="description" content="Turn speech into punctuated text on your device. Use Boltz for private, offline voice typing on desktop, mobile and web.">
+<title>Boltz – Free Offline Voice Typing in English, Hindi &amp; More</title>
+<meta name="description" content="Turn speech into text with automatic punctuation in English, Hindi and more. Boltz runs on your device, works offline after setup and needs no account.">
+<link rel="canonical" href="https://boltz.aadigarg.in/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="application-name" content="Boltz">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Boltz">
+<meta property="og:url" content="https://boltz.aadigarg.in/">
+<meta property="og:title" content="Boltz – Free Offline Voice Typing in English, Hindi &amp; More">
+<meta property="og:description" content="Turn speech into text with automatic punctuation in English, Hindi and more. Boltz runs on your device, works offline after setup and needs no account.">
+<meta property="og:image" content="https://boltz.aadigarg.in/boltz-voice-typing.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Boltz voice typing with a glass audio waveform and the words “Just speak. Boltz types.”">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Boltz – Free Offline Voice Typing in English, Hindi &amp; More">
+<meta name="twitter:description" content="Turn speech into text with automatic punctuation in English, Hindi and more. Boltz runs on your device, works offline after setup and needs no account.">
+<meta name="twitter:image" content="https://boltz.aadigarg.in/boltz-voice-typing.jpg">
+<meta name="twitter:image:alt" content="Boltz voice typing with a glass audio waveform and the words “Just speak. Boltz types.”">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://boltz.aadigarg.in/#website",
+      "name": "Boltz",
+      "url": "https://boltz.aadigarg.in/",
+      "inLanguage": "en",
+      "about": {
+        "@id": "https://boltz.aadigarg.in/#app"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://boltz.aadigarg.in/#app",
+      "name": "Boltz",
+      "url": "https://boltz.aadigarg.in/",
+      "description": "Turn speech into text with automatic punctuation in English, Hindi and more. Boltz runs on your device, works offline after setup and needs no account.",
+      "applicationCategory": "ProductivityApplication",
+      "operatingSystem": [
+        "Windows",
+        "macOS",
+        "Linux",
+        "Android",
+        "iOS (web app)",
+        "iPadOS (web app)"
+      ],
+      "image": "https://boltz.aadigarg.in/boltz-voice-typing.jpg",
+      "installUrl": "https://boltz.aadigarg.in/#downloads",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "INR"
+      },
+      "featureList": [
+        "Offline speech recognition after setup",
+        "Automatic punctuation",
+        "Hinglish transliteration (beta)",
+        "Custom dictionary"
+      ]
+    }
+  ]
+}
+</script>
+<link rel="preload" href="serif.ttf" as="font" type="font/ttf" crossorigin>
 <meta name="theme-color" content="#08090b"><link rel="icon" href="icon.svg">
 <link rel="preload" href="font.woff2" as="font" crossorigin><link rel="stylesheet" href="landing.css">
 <link rel="stylesheet" href="cursor.css"></head>
@@ -32,7 +99,7 @@
 <main id="main-content" tabindex="-1">
  <section class="hero wrap">
   <div class="pitch">
-   <div class="eyebrow">On-device dictation</div>
+   <div class="eyebrow">On-device voice typing</div>
    <h1>Just speak.<br><em>Boltz types.</em></h1>
    <p>Turn speech into punctuated text, even offline. Your voice stays on your device.</p>
    <div class="cta"><a class="btn blue" href="#downloads"><svg><use href="#get"/></svg>Download Boltz</a><a class="btn light" href="dictate.html"><svg><use href="#mic"/></svg>Try in browser</a></div>
@@ -63,8 +130,9 @@
  </section>
  <section id="languages" class="wrap block center">
   <span class="tag">Languages</span><h2>Speak in your language.</h2>
+  <p class="language-note">Choose English, Hindi, Marathi, Urdu, Ukrainian or Russian. With Hinglish beta, speak in Hindi and get text in Roman letters.</p>
   <div class="options" id="cards"><button>English</button><button>Hindi</button><button>Hinglish · Beta</button><button>Marathi</button><button>Urdu</button><button>Ukrainian</button><button>Russian</button></div>
-  <div id="phrase" dir="auto" aria-live="polite"></div><a id="tryLanguage" class="btn dark" href="dictate.html">Try English</a>
+  <div id="phrase" dir="auto" aria-live="polite">Can we talk tomorrow?</div><a id="tryLanguage" class="btn dark" href="dictate.html">Try English</a>
  </section>
  <section class="wrap block split" id="downloads">
   <div><span class="tag">Platforms</span><h2>Get Boltz.</h2><p>Use the latest editor in your browser or download a native preview with voice packs included. Native versions may differ.</p>
