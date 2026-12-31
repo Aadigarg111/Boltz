@@ -40,7 +40,17 @@ const server=http.createServer(async(req,res)=>{
     assert(m.scroll<=m.viewport+1,'Horizontal overflow at '+width+': '+JSON.stringify(m));
     assert(m.cta.every(x=>x.x>=-1&&x.r<=m.viewport+1&&x.h>=44),'CTA clipped or too small at '+width);
     assert.equal(m.links.length,5);
-    assert(m.links.every(x=>x?.startsWith('https://github.com/Aadigarg111/Boltz/releases/download/')),'Bad release link');
+    const root='https://github.com/Aadigarg111/Boltz/releases/download/';
+    assert.deepEqual(m.links,[
+     root+'v0.5.0/Boltz-Setup-x64.exe',
+     root+'v0.3.0/Boltz-macOS-arm64.zip',
+     root+'v0.3.0/Boltz-macOS-x64.zip',
+     root+'v0.3.0/Boltz-Linux-x64.tar.gz',
+     root+'v0.5.0/Boltz-Android.apk'
+    ],'Every download must point to its exact published preview');
+    assert.match(await page.locator('#windows').textContent(),/0\.4\.0/);
+    assert.match(await page.locator('#android-app').textContent(),/0\.5\.0/);
+    assert.match(await page.locator('#downloads .note').textContent(),/temporary signing key.*uninstalling removes local data/);
     assert.equal(await page.locator('a[href*="tools.html"],a[href*="studio.html"],a[href*="developers.html"],[data-product-link]').count(),0);
     assert.equal(await page.locator('.cta a[href="dictate.html"]').count(),1);
     assert.equal(await page.locator('.marks a').count(),6);

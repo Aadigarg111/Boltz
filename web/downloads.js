@@ -1,3 +1,10 @@
-// Set the release repository when deploying a public build.
+// Keep platform previews pinned to the releases that contain their verified assets.
 const releaseRepository='Aadigarg111/Boltz'
-window.files=Object.fromEntries(Array.from(document.querySelectorAll('[data-file]'),el=>[el.dataset.file,'https://github.com/'+releaseRepository+'/releases/download/'+(el.dataset.file==='Boltz-Android.apk'?'android-v0.4.1':'v0.3.0')+'/'+el.dataset.file]))
+const releaseTags=Object.freeze({
+ 'Boltz-Setup-x64.exe':'v0.5.0',
+ 'Boltz-Android.apk':'v0.5.0',
+ 'Boltz-macOS-arm64.zip':'v0.3.0',
+ 'Boltz-macOS-x64.zip':'v0.3.0',
+ 'Boltz-Linux-x64.tar.gz':'v0.3.0'
+})
+window.files=Object.fromEntries(Object.entries(releaseTags).map(([name,tag])=>[name,'https://github.com/'+releaseRepository+'/releases/download/'+tag+'/'+name]))
