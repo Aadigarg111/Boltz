@@ -1,21 +1,24 @@
 @font-face{font-family:Manrope;src:url(font.woff2);font-weight:200 800;font-display:swap}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:28px}
-body{margin:0;background:#08090b;color:#fafafa;font:500 16px/1.5 Manrope,system-ui;overflow-x:hidden;color-scheme:dark}
+body{margin:0;background:radial-gradient(ellipse 62% 38rem at 13% 6rem,#3828201c,transparent 72%),#08090b;color:#fafafa;font:500 16px/1.5 Manrope,system-ui;overflow-x:hidden;color-scheme:dark}
 .wrap{width:min(85%,1200px);margin-inline:auto}
 a,button{color:inherit;text-decoration:none;cursor:pointer;transition:transform .2s,color .2s,box-shadow .2s}
+a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid #d8d4ff;outline-offset:3px}
 button,textarea{font:inherit;border:0;padding:0;background:none}
 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9;flex:none}
 header,nav,.logo,.btn,.cta,.eyebrow,.track,.line,.marks,.marks a,.rule,footer,.files>a,summary,.options{display:flex;align-items:center}
 header{height:100px;justify-content:space-between;position:relative;z-index:2}
 .logo{font-size:31px;font-weight:800;gap:10px;letter-spacing:-1.6px}
 .logo svg{width:36px;height:36px;overflow:visible}
-nav{gap:clamp(22px,3.2vw,52px);font-weight:650;font-size:15px;color:#aaabb6}
+nav{gap:clamp(5px,1.25vw,18px);padding:5px 9px;border:1px solid #ffffff21;border-top-color:#ffffff3d;border-radius:999px;background:linear-gradient(165deg,#ffffff13,#ffffff03 65%),#111218b3;box-shadow:inset 0 1px 0 #ffffff15,0 6px 24px #0003;backdrop-filter:blur(14px) saturate(1.12);font-weight:650;font-size:15px;color:#c2c3cc}
+nav a{padding:9px 12px;border-radius:999px}
+@media(hover:hover){nav a:hover{background:#ffffff0d}}
 nav a:hover,.marks a:hover,footer a:hover,.files a:hover,summary:hover{color:#fff}
 .btn{justify-content:center;gap:10px;width:fit-content;height:57px;padding:0 25px;font-weight:650;letter-spacing:-.35px;border-radius:13px;white-space:nowrap}
 .btn:hover,.options button:hover,#play:hover{transform:translateY(-3px)}
 .btn:active,#play:active{transform:scale(.97)}
-.dark{background:#ffffff08;color:white;border:1px solid #ffffff3b;border-radius:12px;height:45px;padding:0 19px;font-size:15px}
+.dark{background:linear-gradient(160deg,#ffffff15,#ffffff05 65%),#1112189c;color:white;border:1px solid #ffffff38;border-top-color:#ffffff57;border-radius:12px;height:45px;padding:0 19px;font-size:15px;box-shadow:inset 0 1px 0 #ffffff20,inset 0 -1px 0 #ffffff08,0 5px 18px #0003}
 .dark svg{width:17px}
 #menu{display:none}
 .skip-link:not(:focus){position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
@@ -23,8 +26,8 @@ nav a:hover,.marks a:hover,footer a:hover,.files a:hover,summary:hover{color:#ff
 main{overflow:clip;outline:none}
 .hero{display:grid;grid-template-columns:49% 51%;align-items:center;padding:clamp(52px,6vw,100px) 0 clamp(72px,7.2vw,110px)}
 .pitch{position:relative;z-index:1}
-.release-badge{display:inline-flex;align-items:center;justify-content:flex-start;gap:12px;min-height:56px;width:fit-content;max-width:100%;margin-bottom:18px;padding:6px 14px 6px 6px;border-radius:12px;border:1px solid #ffb48b66;background:linear-gradient(115deg,#ffb38a18,#ffffff06 60%),#111014;box-shadow:inset 0 1px 0 #ffdfbf25,0 8px 30px #0004;color:#fce4d5;text-align:left;cursor:default}
-.release-badge-count{display:grid;place-items:center;flex:none;width:46px;height:44px;border-radius:7px;background:linear-gradient(150deg,#ffdec3,#dc956b);box-shadow:inset 0 1px 0 #fff9,0 2px 8px #0004;color:#351c13;font:800 26px/1 Manrope,system-ui;letter-spacing:-1.5px}
+.release-badge{display:inline-flex;align-items:center;justify-content:flex-start;gap:12px;min-height:56px;width:fit-content;max-width:100%;margin-bottom:18px;padding:6px 14px 6px 6px;border-radius:12px;border:1px solid #ffb48b58;border-top-color:#ffcfad86;background:radial-gradient(ellipse at 8% 0%,#ffe1c51c,transparent 68%),linear-gradient(115deg,#ffb38a12,#ffffff06 60%),#151216d9;box-shadow:inset 0 1px 1px #ffdfbf2a,inset 0 -1px 0 #ffd2b012,0 8px 30px #0005;color:#fce4d5;text-align:left;cursor:default}
+.release-badge-count{display:grid;place-items:center;flex:none;width:46px;height:44px;border-radius:8px;background:radial-gradient(ellipse at 15% 0%,#fff4df,transparent 64%),linear-gradient(150deg,#ffdec3,#dc956b);border:1px solid #ffe6d2a6;box-shadow:inset 0 1px 0 #fff9,inset 0 -1px 0 #914f3945,0 2px 8px #0004;color:#351c13;font:800 26px/1 Manrope,system-ui;letter-spacing:-1.5px}
 .release-badge-copy{display:grid;gap:2px;min-width:0;line-height:1.25}
 .release-badge-copy strong{font-size:12px;font-weight:750;letter-spacing:.12px}
 .release-badge-copy>span{font-size:11px;font-weight:600;color:#d7b39f}
@@ -40,9 +43,9 @@ em{font:italic 400 1.16em/.9 Instrument,serif;letter-spacing:-.025em;word-spacin
 p{color:#a2a3af;max-width:460px;font-size:clamp(16px,1.38vw,19px);line-height:1.65;letter-spacing:-.24px;margin:0}
 .pitch p{max-width:24em}
 .cta{gap:14px;margin-top:32px}
-.blue,#play{background:linear-gradient(#fff,#e5e6ec);color:#0c0d13;box-shadow:0 1px 0 #fff5,inset 0 -1px 1px #0002}
-.light,.sample,.glass{background:linear-gradient(125deg,#ffffff12,#ffffff04),#101116a8;border:1px solid #ffffff2a;box-shadow:0 18px 55px #0004,inset 0 1px 1px #fff1;backdrop-filter:blur(28px)}
-.light{background:#ffffff08;border-color:#ffffff30}
+.blue,#play{background:linear-gradient(170deg,#fff 8%,#f4f5f7 47%,#dbe0e7 100%);color:#0c0d13;border:1px solid #ffffffd9;box-shadow:0 6px 22px #0005,inset 0 1px 1px #fff,inset 0 -2px 2px #9da8bc45}
+.light,.sample,.glass{background:radial-gradient(ellipse at 7% 0%,#ffffff16,transparent 64%),linear-gradient(145deg,#ffffff0d,#ffffff03 58%,#ffffff08),#111217d1;border:1px solid #ffffff31;border-top-color:#ffffff4b;box-shadow:0 20px 48px #0005,inset 0 1px 1px #ffffff1d,inset 0 -1px 0 #ffffff0b;backdrop-filter:blur(16px) saturate(1.1)}
+.light{background:linear-gradient(160deg,#ffffff15,#ffffff04 65%),#1112189c;border-color:#ffffff39;border-top-color:#ffffff58;box-shadow:0 7px 20px #0004,inset 0 1px 0 #ffffff24,inset 0 -1px 0 #ffffff0b;backdrop-filter:blur(10px) saturate(1.08)}
 small{display:block;font-size:13px;margin-top:18px;color:#92929e}
 small b{margin-inline:6px}
 .art{position:relative;display:grid;justify-items:center;padding-left:4%;isolation:isolate}
@@ -53,7 +56,7 @@ small b{margin-inline:6px}
 .art:after{background:radial-gradient(ellipse 30% 4% at 52% 66%,#7667ff66,transparent);filter:blur(12px)}
 @keyframes float{50%{transform:translateY(-9px)}}
 
-.sample{width:76%;border-radius:22px;margin-top:-5%;padding:19px 24px 14px;position:relative;background:linear-gradient(120deg,#bdeaff19,#c3aaff09),#0c0d19b8;box-shadow:0 32px 64px #0009,0 8px 24px #0006,inset 0 1px 1px #fff2,inset 0 0 20px #b3ceff07}
+.sample{width:76%;border-radius:22px;margin-top:-5%;padding:19px 24px 14px;position:relative;background:radial-gradient(ellipse at 8% 0%,#e5efff20,transparent 69%),linear-gradient(125deg,#bdeaff17,#c3aaff09 75%),#0c0d19b8;border-color:#dce4ff38;border-top-color:#dce4ff65;box-shadow:0 32px 64px #0009,0 8px 24px #0006,inset 0 1px 2px #e8eeff30,inset 0 -1px 0 #dce4ff10;backdrop-filter:blur(18px) saturate(1.12)}
 .track{gap:17px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 #play{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;flex:none}
 #play svg{fill:currentColor;stroke:none;width:19px}
@@ -77,13 +80,13 @@ small b{margin-inline:6px}
 .split{display:grid;grid-template-columns:42% 1fr;gap:8%;align-items:center}
 
 h2{font-size:clamp(38px,4vw,60px);letter-spacing:-.055em;line-height:1.12;margin:12px 0 22px}
-.glass{padding:32px;border-radius:18px}
+.glass{padding:32px;border-radius:22px}
 label{display:block;color:#adb0bd;font-size:14px;font-weight:650}
 textarea,output{display:block;width:100%;font-size:20px;font-weight:650;margin:8px 0;resize:vertical;color:inherit;overflow-wrap:anywhere}
 .result{border-top:1px solid #ffffff22;padding:18px 0;color:#bcbaff}
 .options{gap:8px;flex-wrap:wrap}
-.options button{border:1px solid #ffffff22;border-radius:18px;padding:10px 16px;font-size:15px;font-weight:700}
-.options [aria-pressed=true]{background:#383b4e;color:white;border-color:transparent}
+.options button{border:1px solid #ffffff24;border-top-color:#ffffff38;border-radius:18px;padding:10px 16px;font-size:15px;font-weight:700;background:linear-gradient(160deg,#ffffff0d,#ffffff03);box-shadow:inset 0 1px 0 #ffffff0e}
+.options [aria-pressed=true]{background:linear-gradient(160deg,#444858,#303344);color:white;border-color:#ffffff30;box-shadow:inset 0 1px 1px #ffffff1d}
 .center{text-align:center}
 .language-note{max-width:620px;margin-inline:auto;text-wrap:balance}
 .center .options{justify-content:center;margin-top:36px}
@@ -111,7 +114,9 @@ footer .logo{margin-right:auto}
 }
 @media(max-width:980px){
  header{height:80px}.dark{margin-left:auto}#menu{display:grid;place-items:center;width:44px;height:44px;margin-left:10px}
- nav{display:none;position:absolute;top:93%;right:0;background:#141519;padding:12px;box-shadow:0 16px 48px #36358e25;border-radius:20px}
+ .dark{box-shadow:inset 0 1px 0 #ffffff20,inset 0 -1px 0 #ffffff08,0 4px 14px #0003}
+ #menu{border:1px solid #ffffff26;border-top-color:#ffffff42;border-radius:12px;background:linear-gradient(160deg,#ffffff0e,#ffffff04);box-shadow:inset 0 1px 0 #ffffff13}
+ nav{display:none;position:absolute;top:93%;right:0;background:linear-gradient(155deg,#ffffff14,#ffffff03),#141519ed;padding:12px;box-shadow:0 16px 40px #0008,inset 0 1px 0 #ffffff1c;border-radius:20px;backdrop-filter:blur(12px) saturate(1.09)}
  nav.open{display:grid;gap:0}nav a{padding:14px 32px}
  .marks a{font-size:16px;gap:7px}.btn{font-size:14px;gap:7px;padding-inline:14px;height:48px}
  .hero{grid-template-columns:51% 49%}.pitch p{max-width:94%}.sample{width:95%}.art{padding:0}
@@ -135,6 +140,8 @@ footer .logo{margin-right:auto}
  footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;font-size:13px;padding:24px 0}
  footer>a:nth-child(even){justify-self:end}
  .release-badge{margin-bottom:16px}
+ .glass,.sample{backdrop-filter:blur(10px) saturate(1.06)}
+ .light{backdrop-filter:none}
 }
 @media(max-width:380px){
  .btn{font-size:13px;padding:0 10px;gap:5px}.btn svg{width:16px}.cta{gap:6px}.line{font-size:14px}
