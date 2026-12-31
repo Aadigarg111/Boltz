@@ -31,18 +31,28 @@
 <section class="paper"><textarea id="out" dir="auto" placeholder="Start speaking or type here…" aria-label="Transcript"></textarea>
 <div id="counts" aria-live="off">0 words · 0 characters</div><footer><button id="erase">Clear</button><button id="format">Clean up</button><button id="export">Save .txt</button><button id="copy"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M15 5q0-2-3-2H6q-3 0-3 3v6q0 3 2 3"/></svg>Copy</button></footer></section>
 <progress hidden id="progress" max="100" aria-label="Voice pack download"></progress><div id="status" role="status">Preparing TinyASR…</div>
-<div id="live" dir="auto"></div><div class="actions"><button id="cancel" hidden>Cancel</button><div id="meter" hidden aria-hidden="true"></div><time id="elapsed" hidden>0:00</time><button class="primary" id="mic" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3"/></svg><svg class="tick" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span>Start dictation</span></button><button id="other" hidden>Switch keyboard</button><button id="backspace" hidden>⌫</button></div>
-<p id="hint">Tap once to start and again to finish. Polished mode adds punctuation.</p><button id="enable" hidden>Set up voice keyboard</button>
+<div id="live" dir="auto"></div><div class="actions"><button id="command" title="Edit selected text or the entire draft by voice">Command</button><button id="retryPaste" hidden>Paste</button><button id="cancel" hidden>Cancel</button><div id="meter" hidden aria-hidden="true"></div><time id="elapsed" hidden>0:00</time><button class="primary" id="mic" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3"/></svg><svg class="tick" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span>Start dictation</span></button><button id="other" hidden>Switch keyboard</button><button id="backspace" hidden>⌫</button></div>
+<p id="hint">Hold to talk, or tap for hands-free. Esc cancels.</p><button id="enable" hidden>Set up voice keyboard</button>
 <dialog id="guide"><h2>Keep your keyboard</h2>
 <p>Allow microphone access, then open Accessibility and choose <strong>Boltz floating mic</strong> under downloaded apps.</p>
 <p>Accessibility gives Boltz access to screen content and permission to type. Boltz checks keyboard bounds and editor details, without reading your messages. It skips fields marked as passwords.</p>
-<p>Tap the mic to record locally. Tap ✓ to insert or × to discard. Disable the service in Accessibility to remove it.</p>
-<div class="buttons"><button id="later">Close</button><button id="openSettings">Open Accessibility</button></div></dialog>
-<dialog id="panel"><form method="dialog"><button>Done</button></form><h2>Settings</h2><label><input type="checkbox" id="filler" checked> Remove fillers like “um” and “uh”</label><label><input type="checkbox" id="commands" checked> Spoken punctuation and line breaks</label>
+<p>Hold and release, or tap for hands-free. In the Boltz setup screen you must agree to Accessibility before the bubble appears. Disable the service in Accessibility to remove it.</p>
+<div class="buttons"><button id="later">Close</button><button id="openSettings">Agree and open Accessibility</button></div></dialog>
+<dialog id="panel"><form method="dialog"><button>Done</button></form><h2>Settings</h2><section id="shortcuts" hidden>
+<label for="holdKey">Windows hold shortcut</label>
+<select id="holdKey"></select>
+<p>Release to insert. Double-press or add Space for hands-free. Press again to finish. Esc cancels. A selected mouse button is reserved for Boltz.</p>
+</section>
+<label><input type="checkbox" id="chime" checked> Play a sound when recording starts</label>
+<label><input type="checkbox" id="voiceCommands" checked> Voice editing commands</label>
+<p>Say “command uppercase hello world” or “command bullet list tea next item milk”. In the editor, select text and choose Command to say “replace Monday with Friday”, “lowercase” or “delete last word”.</p>
+<label><input type="checkbox" id="ai"> Online AI cleanup in Polished mode</label>
+<p>Optional. Sends the finished transcript, including expanded snippets, to Boltz and NVIDIA Nemotron via Vercel AI Gateway. The provider may retain text to improve models. Avoid sensitive content. Audio stays on this device. Uses local formatting if the server is unavailable.</p>
+<label><input type="checkbox" id="filler" checked> Remove fillers like “um” and “uh”</label><label><input type="checkbox" id="commands" checked> Spoken punctuation and line breaks</label>
 <p>Say “new line”, “new paragraph”, “comma”, “full stop”, “question mark”, “exclamation mark” or “bullet point”.</p>
 <label><input type="checkbox" id="remember"> Save the last 30 transcripts on this device</label>
 <label>Dictionary<textarea id="dictionary" placeholder="git hub=GitHub"></textarea></label><label>Snippets<textarea id="snippets" placeholder="my signature=Thanks,\nAadi"></textarea></label><p>Use one phrase=replacement per line. Type \n for a line break. Verbatim mode skips all edits.</p>
 <label id="autoLabel" hidden><input id="auto" type="checkbox" checked> Paste shortcut dictations into the active app</label><p id="desktopNote"></p>
 </dialog>
 <dialog id="historyPanel"><form method="dialog"><button>Done</button></form><h2>History</h2><div id="items"></div><button id="clearHistory">Delete all history</button></dialog>
-</main><script src="clean.js"></script><script src="engine.js"></script><script src="app.js"></script></body></html>
+</main><script src="clean.js"></script><script src="voice-edit.js"></script><script src="engine.js"></script><script src="app.js"></script></body></html>

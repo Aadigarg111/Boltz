@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), desktop=window.boltz, android=window.Voice, bubble=!!android&&location.search==='?bubble', ime=!!android&&(bubble||location.search==='?keyboard'), native=!!(android||desktop)
-const keys=['style','language','filler','commands','remember','dictionary','snippets','auto']
+const keys=['style','language','filler','commands','remember','dictionary','snippets','auto','chime','voiceCommands','ai']
 const read=key=>{try{return JSON.parse(localStorage.getItem('bz-'+key))}catch{return null}}
 const save=(key,v)=>{try{localStorage.setItem('bz-'+key,JSON.stringify(v))}catch{statusText('Local storage unavailable')}}
 const field=k=>$(k).type==='checkbox'?'checked':'value'
@@ -31,7 +31,7 @@ function wave(a){
 }
 let volatilePack=false,recordID=0,waiting=false
 const readyMessage=()=>volatilePack?'Ready · Low storage, pack available for this session only':!native&&!navigator.serviceWorker?.controller?'Ready · Keep this tab open while the app caches':'Ready offline'
-let previousText='',state='idle',active='',worker,stream,context,node,shortcut=null,startText='',timer,generation=0,raw=''
+let previousText='',state='idle',active='',worker,stream,context,node,shortcut=null,startText='',timer,generation=0
 function mode(next,msg){
  state=next;statusText(msg);desktop?.mode(next)
  if(next!=='loading')$('progress').hidden=true
@@ -39,8 +39,9 @@ function mode(next,msg){
  const recording=state==='recording',busy=state!=='ready'
  document.body.classList.toggle('on',recording)
  mic.setAttribute('aria-label',recording?(ime?'Insert dictation':'Finish dictation'):'Start dictation')
- mic.disabled=busy&&!recording&&!(bubble&&state==='loading')
- $('cancel').hidden=!recording
+ mic.disabled=busy&&!recording&&state!=='starting'&&!(bubble&&state==='loading')
+ $('cancel').hidden=!['recording','starting','finishing'].includes(state)
+ $('command').hidden=ime||busy||!$('voiceCommands').checked
  $('elapsed').hidden=meter.hidden=!recording
  $('style').disabled=recording||state==='finishing'
  $('export').disabled=recording||state==='finishing'
@@ -48,12 +49,13 @@ function mode(next,msg){
  mic.classList.remove('waiting')
  if(bubble){
    document.body.classList.toggle('quiet',read('live')===false)
-   android.expand(recording)
+   android.expand(recording||state==='finishing')
+   if(state==='starting')$('cancel').hidden=true
    document.body.dataset.state=state
    mic.setAttribute('aria-label', recording?'Insert dictation':state==='failed'?'Retry':'Dictate with Boltz')
    if(state==='failed'||msg==='No speech detected'||msg.startsWith('Microphone unavailable'))android.notice(msg)
  }
- $('language').disabled=recording||state==='finishing'
+ $('language').disabled=recording||state==='finishing'||state==='starting'
  for(const id of ['erase','format','gear','showHistory'])$(id).disabled=busy
  out.readOnly=busy||ime
  mic.querySelector('span').textContent=recording?(ime?'Insert':'Finish'):(ime?'Speak':'Start dictation')
@@ -62,7 +64,7 @@ function restore(){
  for(const k of keys){
   const v=read(k)
   if(v!==null)$(k)[field(k)]=v
-  $(k).onchange=()=>{save(k,$(k)[field(k)]);if(k==='language')prepare()}
+  $(k).onchange=()=>{save(k,$(k)[field(k)]);if(k==='language')prepare();if(k==='ai')android?.enableCleanup?.($('ai').checked);if(k==='voiceCommands')$('command').hidden=ime||!$('voiceCommands').checked}
  }
 }
 restore()
@@ -181,6 +183,7 @@ async function prepare(){
      $('live').scrollTop=$('live').scrollHeight
     }
     const live=$('language').value==='hinglish'&&$('style').value!=='raw'?roman(d.text):d.text
+    if(editing){statusText('Command · '+live);return}
     if(out.value!==startText+live){out.value=startText+live;out.scrollTop=out.scrollHeight;count()}}
    if(d.type==='done')complete(d.text)
   }
@@ -195,72 +198,197 @@ window.onPcm=s=>{
  const bytes=Uint8Array.from(atob(s),c=>c.charCodeAt(0))
  push(Float32Array.from(new Int16Array(bytes.buffer),x=>x/32768))
 }
+let editing=false,selection=null,cleanupRequest=null,press=null,androidStart=null
+function cue(){
+ if(!settings().chime)return
+ if(android){android.chime?.();return}
+ try{
+  // Short UI confirmation through the already-open audio output.
+  const tone=context.createOscillator(),envelope=context.createGain(),t=context.currentTime
+  tone.frequency.value=740
+  tone.frequency.exponentialRampToValueAtTime(1040,t+.09)
+  envelope.gain.setValueAtTime(0,t)
+  envelope.gain.linearRampToValueAtTime(.065,t+.009)
+  envelope.gain.exponentialRampToValueAtTime(.0001,t+.1)
+  tone.connect(envelope);envelope.connect(context.destination)
+  tone.start(t);tone.stop(t+.11)
+ }catch{}
+}
 function endAudio(){
- clearInterval(timer);if(node?.port)node.port.onmessage=null
+ clearInterval(timer)
+ if(androidStart){androidStart.resolve(false);androidStart=null}
+ if(node?.port)node.port.onmessage=null
  else if(node)node.onaudioprocess=null
  node?.disconnect();node=null
- stream?.getTracks().forEach(t=>t.stop());stream=null
+ stream?.getTracks().forEach(t=>{t.onended=null;t.stop()});stream=null
  context?.close().catch(()=>{});context=null
  android?.stop()
 }
-async function start(global=null){
+window.micResult=(id,ok)=>{
+ if(androidStart?.id===id){androidStart.resolve(ok);androidStart=null}
+}
+async function start(global=null,command=false){
  if(state!=='ready')return
- recordID++;levels.fill(0);wave(new Float32Array(4));shortcut=global;mode('starting','Opening microphone…');$('language').disabled=true
+ const id=++recordID
+ previousText=out.value;editing=command
+ selection=[out.selectionStart,out.selectionEnd]
+ if(selection[0]===selection[1])selection=[0,out.value.length]
+ levels.fill(0);wave(new Float32Array(4));shortcut=global
+ mode('starting','Opening microphone…')
  try{
   if(android){
-   if(!android.start())throw Error('Allow the microphone in the Boltz app and try again.')
+   const ok=ime&&android.startSession?await new Promise(resolve=>{
+    androidStart={id,resolve};android.startSession(id)
+   }):android.start()
+   if(id!==recordID)return
+   if(!ok)throw Error('Open Boltz to check microphone access and background recording.')
   }else{
-   context=new AudioContext({sampleRate:16000})
-   await context.resume()
-   stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,noiseSuppression:true,echoCancellation:true}})
-   const source=context.createMediaStreamSource(stream)
-   if(context.audioWorklet){
+   const ctx=context=new AudioContext({sampleRate:16000})
+   await ctx.resume()
+   if(id!==recordID)return
+   const opened=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,noiseSuppression:true,echoCancellation:true}})
+   if(id!==recordID){opened.getTracks().forEach(track=>track.stop());return}
+   stream=opened
+   const source=ctx.createMediaStreamSource(stream)
+   if(ctx.audioWorklet){
     try{
-     await context.audioWorklet.addModule('capture.js')
-     node=new AudioWorkletNode(context,'boltz-capture')
-     node.port.onmessage=e=>push(e.data)
-    }catch{/* Older WebViews and custom protocols can lack worklet modules. */}
+     await ctx.audioWorklet.addModule('capture.js')
+     if(id!==recordID)return
+     node=new AudioWorkletNode(ctx,'boltz-capture')
+     node.port.onmessage=e=>{if(id===recordID)push(e.data)}
+    }catch{/* WebViews without worklet module support use the fallback below. */}
    }
+   if(id!==recordID)return
    if(!node){
-    node=context.createScriptProcessor(1024,1,1)
-    node.onaudioprocess=e=>push(e.inputBuffer.getChannelData(0).slice())
+    node=ctx.createScriptProcessor(1024,1,1)
+    node.onaudioprocess=e=>{if(id===recordID)push(e.inputBuffer.getChannelData(0).slice())}
    }
-   stream.getAudioTracks()[0].onended=()=>stop()
-   source.connect(node);node.connect(context.destination)
+   stream.getAudioTracks()[0].onended=()=>{if(id===recordID)stop(true)}
+   source.connect(node);node.connect(ctx.destination)
   }
-  if(!native&&document.hidden){endAudio();mode('ready','Cancelled');return}
+  if(!native&&document.hidden){stop(true);return}
   worker.postMessage({type:'start',lang:$('language').value==='hinglish'?'hi':$('language').value})
-  previousText=out.value
   startText=global||ime?'':out.value+(out.value?'\n':'')
-  out.value=startText;mode('recording','Listening…')
+  if(!editing)out.value=startText
+  mode('recording',editing?'Say an edit, then finish…':'Listening…')
+  cue()
   const begin=performance.now()
   const tick=()=>{
    const secs=Math.floor((performance.now()-begin)/1000)
    $('elapsed').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')
   }
   tick();timer=setInterval(tick,250)
-
- }catch(e){endAudio();mode('ready','Microphone unavailable. '+e.message)}
+ }catch(e){if(id===recordID){endAudio();mode('ready','Microphone unavailable. '+e.message)}}
 }
 function stop(cancel=false){
- if(state!=='recording')return
+ waiting=false;mic.classList.remove('waiting')
+ if(!['recording','starting','finishing'].includes(state))return
+ if(state==='finishing'&&!cancel)return
+ const was=state
+ // A release before permission was granted must not leave a live mic.
+ cancel=cancel||state==='starting'
+ press=null
+ if(cancel){
+  recordID++;cleanupRequest?.abort();cleanupRequest=null
+ }
  endAudio()
- worker.postMessage({id:recordID,type:cancel?'cancel':'finish'})
+ if(was==='recording')worker.postMessage({id:recordID,type:cancel?'cancel':'finish'})
  if(cancel){out.value=previousText;mode('ready','Cancelled')}
  else mode('finishing','Finishing…')
 }
-function complete(text){
- raw=text
- const opts=settings(),s=clean(text,opts)
+async function complete(text){
+ const opts=settings(),id=recordID
+ const inline=opts.voiceCommands&&opts.style!=='raw'&&/^(?:boltz[,:]? )?command[,:]? +/i.test(text)
+ let s,notice
+ if(editing||inline){
+  const [from,to]=selection
+  const edit=voiceEdit(text,editing?previousText.slice(from,to):'')
+  if(edit===null){
+   out.value=previousText
+   const msg='Command not recognized. No changes made.'
+   mode('ready',msg);if(ime)android.notice?.(msg)
+   return
+  }
+  if(editing){
+   out.value=previousText.slice(0,from)+edit+previousText.slice(to)
+   mode('ready','Edit applied');out.setSelectionRange(from,from+edit.length)
+   return
+  }
+  s=edit
+ }else{
+  s=clean(text,opts)
+  if(s&&opts.ai&&opts.style==='clean'){
+   statusText('Cleaning up with AI…')
+   const controller=cleanupRequest=new AbortController()
+   const limit=setTimeout(()=>controller.abort(),8000)
+   try{s=await improveText(s,opts.language,controller.signal)}
+   catch{notice='AI unavailable · Used local formatting'}
+   finally{clearTimeout(limit);if(controller===cleanupRequest)cleanupRequest=null}
+   if(id!==recordID||state!=='finishing')return
+  }
+ }
  out.value=s?startText+s:previousText
- mode('ready',s?readyMessage():'No speech detected')
+ mode('ready',s?notice||readyMessage():'No speech detected')
  if(!s)return
  if(opts.remember)save('history',[s,...read('history')||[]].slice(0,android?300:30))
- if(ime){if(android.insert(s)){out.value='';count()}else statusText('No active text field')}
- if(shortcut&&opts.auto)desktop.paste(s,shortcut).then(statusText).catch(()=>statusText('Paste failed. Copy the transcript manually.'))
+ if(ime){
+  if(notice)android.notice?.(notice)
+  if(android.insert(s)){out.value='';count()}
+  else window.pasteFailed?.()
+ }
+ if(shortcut&&opts.auto){
+  try{const msg=await desktop.paste(s,shortcut);if(id===recordID)statusText(notice?notice+' · '+msg:msg)}
+  catch{if(id===recordID)statusText('Paste failed. Copy the transcript manually.')}
+ }
 }
-mic.onclick=()=>bubble&&state==='loading'?(waiting=!waiting,mic.classList.toggle('waiting',waiting)):state==='failed'?prepare():state==='recording'?stop():start()
-$('cancel').onclick=()=>stop(true)
+function toggle(){
+ if(bubble&&state==='loading'){
+  waiting=!waiting;mic.classList.toggle('waiting',waiting)
+ }else if(state==='failed')prepare()
+ else if(state==='recording'||state==='starting')stop()
+ else start()
+}
+mic.onpointerdown=e=>{
+ if(bubble||!e.isPrimary||e.button!==0)return
+ if(state==='recording'||state==='starting'){stop();return}
+ if(state!=='ready')return
+ e.preventDefault();mic.setPointerCapture(e.pointerId)
+ press={pointer:e.pointerId,time:performance.now()}
+ start()
+}
+mic.onpointerup=e=>{
+ if(press?.pointer!==e.pointerId)return
+ const held=performance.now()-press.time>=260
+ press=null
+ if(held)stop()
+}
+mic.onlostpointercapture=mic.onpointercancel=e=>{
+ if(press?.pointer===e.pointerId){press=null;stop(true)}
+}
+mic.oncontextmenu=e=>e.preventDefault()
+mic.onclick=e=>{if(bubble||!e.detail||state==='failed')toggle()}
+$('command').onclick=()=>{
+ if(!out.value.trim())return statusText('Add or select text to edit first.')
+ start(null,true)
+}
+$('cancel').onclick=()=>{if(document.body.classList.contains('recovery'))clearRecovery();else stop(true)}
+let recoveryTimer
+function clearRecovery(){
+ clearTimeout(recoveryTimer)
+ if(!document.body.classList.contains('recovery'))return
+ document.body.classList.remove('recovery')
+ $('retryPaste').hidden=$('cancel').hidden=true
+ android.recovery?.(false);out.value='';count()
+}
+window.pasteFailed=()=>{
+ if(!ime)return
+ if(!bubble){statusText('Insertion failed. Check the active field.');return}
+ document.body.classList.add('recovery')
+ $('retryPaste').hidden=$('cancel').hidden=false
+ android.recovery?.(true)
+ clearTimeout(recoveryTimer);recoveryTimer=setTimeout(clearRecovery,15000)
+}
+$('retryPaste').onclick=()=>{if(android.retryPaste?.())clearRecovery()}
 $('format').onclick=()=>{out.value=clean(out.value,settings());count()}
 $('export').hidden=!!android||!!desktop
 $('export').onclick=()=>{
@@ -270,7 +398,7 @@ $('export').onclick=()=>{
  a.download='Boltz-'+new Date().toISOString().slice(0,10)+'.txt';a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-$('erase').onclick=()=>{out.value='';raw='';count()}
+$('erase').onclick=()=>{out.value='';count()}
 $('copy').onclick=async()=>{try{if(!out.value)return statusText('Add text before copying');if(android)android.copy(out.value);else await navigator.clipboard.writeText(out.value);statusText('Copied')}catch{out.select();statusText('Select Copy in the text menu')}}
 $('gear').onclick=()=>$('panel').showModal()
 $('showHistory').onclick=()=>{
@@ -283,12 +411,25 @@ $('showHistory').onclick=()=>{
  $('historyPanel').showModal()
 }
 $('clearHistory').onclick=()=>{save('history',[]);$('items').textContent='History deleted.'}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')stop(true)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){clearRecovery();stop(true)}})
 if(native)$('home').removeAttribute('href')
 if(desktop){
  $('hint').textContent=desktop.shortcut+' · Toggle dictation from another app'
  $('autoLabel').hidden=false;$('desktopNote').textContent='Auto-paste replaces your clipboard. Keep the intended field focused until the text appears.'
- desktop.toggle(id=>state==='recording'?stop():id!=null&&start(id))
+ desktop.toggle(id=>{if(id!=null)start(id);else stop()})
+ desktop.action?.(type=>stop(type==='cancel'))
+ if(desktop.controls){
+  const key=$('holdKey')
+  $('shortcuts').hidden=false
+  for(const name of desktop.controls.choices)key.add(new Option(name,name))
+  key.value=desktop.controls.selected
+  const update=name=>$('hint').textContent=desktop.controls.choices.includes(name)?'Hold '+name+' to talk · Double-press for hands-free · Esc to cancel':name
+  update(key.value)
+  desktop.shortcutStatus(update)
+  key.onchange=async()=>{if(await desktop.choose(key.value))update(key.value)}
+  $('desktopNote').textContent='Windows restores your clipboard after paste. If focus changes or insertion is blocked, copy your words from Boltz.'
+ }
+
 }
 if(android){
  $('remember').parentNode.lastChild.textContent=' Save the last 300 transcripts on this phone'
@@ -296,30 +437,37 @@ if(android){
   $('floatSetup').hidden=false
   $('enable').textContent='Alternative: Boltz voice keyboard'
   window.checkFloating=()=>{
-   const enabled=android.enabled()
+   const enabled=android.enabled()&&!!read('consent')&&!!read('done')
    $('configure').textContent=enabled?'Manage':'Set up'
-   $('floatState').textContent=enabled?'Enabled · Tap the mic above your keyboard.':'Keep your current keyboard.'
+   $('floatState').textContent=enabled?'Hold the mic to dictate or tap for hands-free.':'Complete setup on the Boltz home screen.'
   }
   checkFloating()
   $('configure').onclick=()=>$('guide').showModal()
   $('later').onclick=()=>$('guide').close()
-  $('openSettings').onclick=()=>{$('guide').close();android.floatingSetup()}
+  $('openSettings').onclick=()=>{$('guide').close();android.consent?.(true);save('consent',true);android.floatingSetup()}
  }
  $('enable').hidden=ime;$('enable').onclick=()=>android.setup()
  if(ime){
   document.body.className=bubble?'bubble':'ime';$('other').hidden=$('backspace').hidden=bubble
   if(bubble){$('cancel').textContent='×';$('cancel').setAttribute('aria-label','Cancel recording')}
   $('other').onclick=()=>{stop(true);android.switchKeyboard()};$('backspace').onclick=()=>android.remove()
+  window.bubbleGesture=type=>{
+   if(type==='cancel'){clearRecovery();stop(true)}
+   else if(type==='release')stop()
+   else if(type==='hold'||type==='tap'){if(read('vibrate')!==false)android.buzz?.();toggle()}
+  }
   window.keyboardHidden=()=>{
+   clearRecovery()
    waiting=false;mic.classList.remove('waiting');recordID++;stop(true);out.value=''
    if(state==='finishing')mode('ready',readyMessage())
   }
   window.keyboardShown=()=>{restore();if(state==='ready')prepare()}
+  window.addEventListener('storage',e=>{if(e.key?.startsWith('bz-')&&state==='ready'&&!document.body.classList.contains('recovery')){restore();if(e.key==='bz-language')prepare()}})
  }
 }
 if(!native){
  window.addEventListener('pagehide',()=>stop(true))
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='recording')stop()})
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&['starting','recording'].includes(state))stop(true)})
 }
 if(!native&&'serviceWorker' in navigator){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(state==='ready')statusText(readyMessage())})

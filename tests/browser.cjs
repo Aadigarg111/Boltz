@@ -101,11 +101,66 @@ const server=http.createServer(async(req,res)=>{
    assert.equal(await page.locator('#out').inputValue(),'Can you send the file today?');
    await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='Cancelled',{},{timeout:15000});
    assert.equal(await page.locator('#mic').isEnabled(),true);
+   await page.locator('#mic').hover();
+   await page.mouse.down();
+   await page.waitForFunction(()=>state==='recording');
+   await page.waitForTimeout(400);
+   await page.mouse.up();
+   await page.waitForFunction(()=>state==='ready');
+   // The user may release before the permission prompt is answered.
+   await page.evaluate(()=>{
+    navigator.mediaDevices.getUserMedia=()=>new Promise(resolve=>{
+     window.allow=()=>resolve({getTracks:()=>[{stop:()=>window.closedMic=true}]});
+    });
+   });
+   await page.locator('#mic').hover();
+   await page.mouse.down();
+   await page.waitForFunction(()=>!!window.allow);
+   await page.waitForTimeout(320);
+   await page.mouse.up();
+   await page.evaluate(()=>window.allow());
+   await page.waitForFunction(()=>window.closedMic&&state==='ready');
    await page.locator('#language').selectOption('hinglish');
    await waitReady(page);
    assert.equal(await page.locator('#language').inputValue(),'hinglish');
    assert.deepEqual(errors,[]);
    console.log('PASS editor 390px: forced pack failure, retry, actual English/Hindi pack initialization, cleanup, simulated microphone start/cancel');
   } finally { await context.close(); }
+  {
+   const {page,context,errors}=await pageFor(224);
+   try {
+    await page.setViewportSize({width:224,height:88});
+    await page.addInitScript(()=>{
+     window.chimes=0;
+     window.Voice={
+      startSession:id=>window.micResult(id,true),stop(){},expand(){},notice(){},recovery(){},
+      chime:()=>window.chimes++,insert:s=>{window.sent=s;return false},
+      retryPaste:()=>{window.retried=true;return true}
+     };
+    });
+    await page.goto(base+'/dictate.html?bubble');
+    await waitReady(page);
+    await page.evaluate(()=>window.bubbleGesture('tap'));
+    await page.waitForFunction(()=>state==='recording');
+    assert.equal(await page.evaluate(()=>window.chimes),1);
+    await page.locator('#cancel').click();
+    assert(await page.evaluate(()=>state==='ready'&&!window.sent));
+    await page.evaluate(()=>window.bubbleGesture('hold'));
+    await page.waitForFunction(()=>state==='recording');
+    await page.evaluate(()=>{
+     // Substitute a fixed recognition result for this bridge-level test.
+     worker.postMessage=()=>{};
+     window.bubbleGesture('release');
+     if(state!=='finishing')throw Error('Hold did not end on release');
+     return complete('command uppercase hello world');
+    });
+    assert.equal(await page.evaluate(()=>window.sent),'HELLO WORLD');
+    await page.setViewportSize({width:224,height:48});
+    await page.locator('#retryPaste').click();
+    assert(await page.evaluate(()=>window.retried&&!document.body.classList.contains('recovery')));
+    assert.deepEqual(errors,[]);
+    console.log('PASS Android bridge tap, hold, chime, cancel, voice command and Paste retry');
+   } finally {await context.close();}
+  }
  } finally {await browser.close();await new Promise(r=>server.close(r));}
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});

@@ -73,3 +73,17 @@ body.bubble{background:transparent;min-height:0;overflow:hidden;touch-action:non
 .bubble[data-state=loading] .primary:before,.bubble[data-state=finishing] .primary:before{content:'';width:16px;height:16px;border-radius:50%;border:2px solid #ffffff55;border-top-color:white;animation:spin .7s linear infinite}
 .bubble[data-state=loading] .primary.waiting:before{border-top-color:#80ecff}
 @keyframes spin{to{transform:rotate(1turn)}}
+#mic{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#shortcuts select{width:100%}
+#command{border-radius:32px;min-height:48px}
+#panel input[type=checkbox]{width:17px;height:17px;vertical-align:middle}
+.bubble.recovery .actions{padding-inline:6px;border-radius:22px;background:linear-gradient(110deg,#242640,#121325);gap:5px}
+.bubble.recovery #retryPaste{background:#d7defe;color:#151828;width:auto;flex:1;height:36px;padding:0 14px;border-radius:22px}
+.bubble.recovery #cancel{height:36px;width:36px}
+.bubble.recovery .primary{display:none}
+@media(max-width:410px){#command{padding-inline:12px;font-size:13px}body:not(.bubble):not(.ime) .primary{padding-inline:18px;font-size:14px}}
+.bubble[data-state=finishing] .actions{height:46px}
+.bubble[data-state=finishing] button{width:42px}
+.bubble[data-state=finishing] main{background:#191830;border-radius:18px}
+.bubble[data-state=finishing] #cancel{display:grid}
+.bubble[data-state=finishing] .primary{width:42px;margin-left:auto}
