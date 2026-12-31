@@ -3,10 +3,10 @@ const fs=require('node:fs')
 const vm=require('node:vm')
 const path=require('node:path')
 const {promisify}=require('node:util')
-const handlers={},events={},sent=[],scripts=[],copies=[]
+const levels=[],handlers={},events={},sent=[],scripts=[],copies=[]
 let shortcut,ready,focus='100',nativeFocus='100',window
 class BrowserWindow {
- constructor(){this.webContents={on(){},setWindowOpenHandler(){},send:(...a)=>sent.push(a)};window??=this}
+ constructor(){this.webContents={on(){},setWindowOpenHandler(){},send:(...a)=>(a[0]==="level"?levels:sent).push(a)};window??=this}
  isFocused(){return false} isDestroyed(){return false} on(){} setPosition(){} setIgnoreMouseEvents(){} loadURL(){} showInactive(){} hide(){}
 }
 const electron={
@@ -31,7 +31,10 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../desktop/main.cjs'),'u
  const event={sender:window.webContents},mode=s=>events.mode(event,s)
  mode('ready');shortcut();const first=sent.at(-1)[1]
  shortcut();assert.equal(sent.length,1,'ignore second hotkey during microphone startup')
- mode('recording');shortcut();assert.equal(sent.at(-1)[1],null)
+ mode('recording')
+ events.level(event,0.5);events.level(event,NaN);events.level({},0.8)
+ assert.deepEqual(levels,[['level',null],['level',0.5]])
+ shortcut();assert.equal(sent.at(-1)[1],null)
  shortcut();assert.equal(sent.length,2,'ignore new hotkey while finishing')
  mode('ready');shortcut();const second=sent.at(-1)[1]
  assert.notEqual(first,second)

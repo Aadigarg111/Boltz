@@ -1,6 +1,8 @@
 # Boltz
 
-Boltz is a preview of local voice typing for Windows, Android, macOS, Linux and the web. It uses TinyASR in a dedicated worker. It streams 16 kHz microphone samples in 64 ms blocks, keeps the selected model alive and applies text rules on finish. There is no server transcription or API key.
+Boltz is a preview of local voice typing for Windows, Android, macOS, Linux and the web. It uses TinyASR in a dedicated worker. It streams 16 kHz microphone samples in 32 ms blocks with AudioWorklet (64 ms in the browser fallback), keeps the selected model alive and applies text rules on finish. There is no server transcription or API key.
+
+The home page focuses on voice typing. The tools, labs and developer pages are unlisted but remain available at their existing URLs. Download links point to the last published native previews, which can differ from a local build.
 
 ## Use it
 
@@ -17,7 +19,7 @@ Besides the desktop shortcut, the record button works inside the desktop editor.
 
 Choose English, Hindi, Marathi, Urdu, Russian or Ukrainian. Hinglish beta uses Hindi recognition and a rule-based Roman transliterator. It can miswrite proper names, loan words and vowel sounds. Pick one language per recording. This build does not automatically detect languages.
 
-Use Polished, Casual, Bullet list or Verbatim. In Settings add replacements such as git hub=GitHub and my sign off=Thanks,\\nAadi. Use one mapping per line. Say “new line”, “new paragraph”, “bullet point”, “comma”, “full stop”, “question mark” or “exclamation mark”. In list mode “next item” separates entries. These are deterministic edits, with no cloud rewriting, cross-device sync, selection-aware commands, application-specific AI tone, or team tools.
+Polished mode uses the recognizer’s sentence boundaries and local language rules to add end punctuation, recognize common questions and capitalize sentences. English also adds commas after common greetings and before some conjunctions. The rules can misread ambiguous speech, so check important transcripts before sharing. Tap Finish to apply formatting or use Clean up in the editor. Other modes are Casual, Bullet list and Verbatim. In Settings add replacements such as git hub=GitHub and my sign off=Thanks,\\nAadi. Use one mapping per line. Say “new line”, “new paragraph”, “bullet point”, “comma”, “full stop”, “question mark” or “exclamation mark”. In list mode “next item” separates entries. These are deterministic edits, with no cloud rewriting, cross-device sync, selection-aware commands, application-specific AI tone, or team tools.
 
 ## Verify and build
 
@@ -46,11 +48,11 @@ keytool -list -v -keystore boltz-release.p12 -alias boltz
 
 ## Verification limits
 
-Browser tests use an English recording and a simulated Android JavaScript bridge. They exercise streaming recognition, cancellation, insertion requests and offline language switching. Native floating window behavior, microphone access and insertion require testing on a physical device. Some Android distributions restrict sideloaded accessibility services. If Android displays Restricted setting, consult system security guidance; only the device owner can approve accessibility access. The optional voice keyboard works independently of the floating service. Desktop packages are preview builds and require platform testing and release signing.
+Browser checks include an English recording and a simulated Android JavaScript bridge. To run the responsive Chromium suite, install Playwright, build the site and run `node tests/browser.cjs dist`. Set `CHROMIUM_PATH` for a system Chromium executable. They exercise streaming recognition, cancellation, insertion requests and offline language switching. Native floating window behavior, microphone access and insertion require testing on a physical device. Some Android distributions restrict sideloaded accessibility services. If Android displays Restricted setting, consult system security guidance; only the device owner can approve accessibility access. The optional voice keyboard works independently of the floating service. Desktop packages are preview builds and require platform testing and release signing.
 
 ## Attribution
 
-See web/NOTICE.txt and the included license files for TinyASR, Silero VAD and Manrope. Desktop packages include Electron and Chromium license notices. Electron runtime archives come from the project's GitHub releases and are checked against scripts/electron.sha256.
+See web/NOTICE.txt and the included license files for TinyASR, Silero VAD and the Manrope and Instrument Serif typefaces. Desktop packages include Electron and Chromium license notices. Electron runtime archives come from the project's GitHub releases and are checked against scripts/electron.sha256.
 
 ## Developer API preview (0.5)
 Run a local, authenticated speech-to-text and basic English text-to-speech service. See [developer API setup, tests, OpenAPI and provisional India pricing](api/README.md). This is a separate loopback-only prototype, not live billing or a publicly hosted API.

@@ -27,7 +27,7 @@ public final class VoiceView extends WebView {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r){
         String path=r.getUrl().getPath();
         if("app.boltz.invalid".equals(r.getUrl().getHost())&&path!=null&&path.matches("/(models/)?[a-zA-Z0-9._-]+")&&!path.contains("..")){
-          String mime=path.endsWith(".html")?"text/html":path.endsWith(".css")?"text/css":path.endsWith(".js")?"application/javascript":path.endsWith(".svg")?"image/svg+xml":path.endsWith(".woff2")?"font/woff2":path.endsWith(".wasm")?"application/wasm":"application/octet-stream";
+          String mime=path.endsWith(".html")?"text/html":path.endsWith(".css")?"text/css":path.endsWith(".js")?"application/javascript":path.endsWith(".svg")?"image/svg+xml":path.endsWith(".webp")?"image/webp":path.endsWith(".png")?"image/png":path.endsWith(".woff2")?"font/woff2":path.endsWith(".wasm")?"application/wasm":"application/octet-stream";
           try{return new WebResourceResponse(mime,null,c.getAssets().open(path.substring(1)));}
           catch(IOException ignored){}
         }

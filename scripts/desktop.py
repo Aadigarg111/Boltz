@@ -12,7 +12,7 @@ for d in root.glob('electron-v40.0.0-*'):
  res=d/'Electron.app/Contents/Resources' if mac else d/'resources'
  (res/'default_app.asar').unlink(missing_ok=True)
  a=res/'app';a.mkdir(exist_ok=True)
- for f in ['main.cjs','preload.cjs','package.json']:shutil.copy('desktop/'+f,a/f)
+ for f in ['main.cjs','preload.cjs','meter.cjs','package.json']:shutil.copy('desktop/'+f,a/f)
  stage(a/'web')
  if mac:
   info=res.parent/'Info.plist'; data=plistlib.loads(info.read_bytes())

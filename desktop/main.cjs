@@ -28,13 +28,21 @@ app.whenReady().then(async()=>{
  })
  session.defaultSession.setPermissionRequestHandler((wc,perm,cb,details)=>cb(wc===win?.webContents&&wc.getURL().startsWith(base)&&perm==='media'&&!details.mediaTypes?.includes('video')))
  session.defaultSession.setPermissionCheckHandler((wc,perm,origin)=>perm==='media'&&origin.startsWith('boltz://app'))
- win=new BrowserWindow({width:760,height:780,minWidth:360,minHeight:510,backgroundColor:'#090a11',icon:path.join(__dirname,'web/icon.png'),autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,backgroundThrottling:false}})
+ win=new BrowserWindow({width:760,height:780,minWidth:360,minHeight:510,backgroundColor:'#090a0d',icon:path.join(__dirname,'web/icon.png'),autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,backgroundThrottling:false}})
  win.webContents.on('will-navigate',e=>e.preventDefault());win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
- indicator=new BrowserWindow({show:false,width:200,height:48,frame:false,alwaysOnTop:true,focusable:false,skipTaskbar:true,resizable:false,backgroundColor:'#1f1936',webPreferences:{sandbox:true}})
+ indicator=new BrowserWindow({show:false,width:200,height:48,frame:false,alwaysOnTop:true,focusable:false,skipTaskbar:true,resizable:false,backgroundColor:'#19162f',webPreferences:{sandbox:true,preload:path.join(__dirname,'meter.cjs')}})
  indicator.setIgnoreMouseEvents(true)
  const {workArea:r}=require('electron').screen.getPrimaryDisplay()
  indicator.setPosition(Math.round(r.x+r.width/2-100),r.y+r.height-90)
- indicator.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent('<body style="margin:0;color:white;text-align:center;font:16px/48px system-ui;background:#1f1936"><span style="color:#b6a5ff">●</span> Boltz · Listening</body>'))
+ indicator.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(`
+  <style>body{margin:0;display:flex;gap:12px;padding:0 14px;align-items:center;color:white;font:600 14px/48px system-ui;background:linear-gradient(120deg,#282453,#19162f)}
+  #waveform{display:flex;align-items:center;gap:2px}i{width:2px;height:3px;border-radius:4px;transition:height 55ms linear}</style>
+  <body><div id="waveform"></div>Listening</body>`))
+ ipcMain.on('level',(e,level)=>{
+  if(e.sender===win?.webContents&&rendererState==='recording'&&Number.isFinite(level)&&level>=0&&level<=1){
+   indicator.webContents.send('level',level)
+  }
+ })
  const toggle=()=>{
   if(!win||win.isDestroyed())return
   if(rendererState==='ready'){
@@ -51,7 +59,7 @@ app.whenReady().then(async()=>{
  ipcMain.on('mode',(e,value)=>{
   if(e.sender!==win.webContents)return
   if(['idle','loading','failed','ready','starting','recording','finishing'].includes(value))rendererState=value
-  if(value==='recording')indicator.showInactive();else indicator.hide()
+  if(value==='recording'){indicator.webContents.send('level',null);indicator.showInactive()}else indicator.hide()
  })
  ipcMain.handle('paste',async(e,s,id)=>{
   if(e.sender!==win.webContents||typeof s!=='string'||!s.trim()||!target||id!==target.id)return 'Transcript ready'

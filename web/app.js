@@ -6,8 +6,12 @@ const field=k=>$(k).type==='checkbox'?'checked':'value'
 const settings=()=>Object.fromEntries(keys.map(k=>[k,$(k)[field(k)]]))
 const statusText=t=>$('status').textContent=t
 const out=$('out'),mic=$('mic')
-const meter=$('meter'),levels=new Array(22).fill(0)
-for(const v of levels)meter.append(document.createElement('i'))
+const meter=$('meter'),levels=new Array(bubble?20:ime?16:48).fill(0)
+levels.forEach((_,i)=>{
+ const bar=document.createElement('i')
+ bar.style.background='hsl('+(202+82*i/levels.length)+' 97% '+(bubble?'75':'62')+'%)'
+ meter.append(bar)
+})
 function count(){
  const value=out.value.trim(),words=value?value.split(/\s+/u).length:0
  $('counts').textContent=words+' word'+(words===1?'':'s')+' · '+out.value.length+' characters'
@@ -15,19 +19,26 @@ function count(){
 out.oninput=count
 function wave(a){
  let power=0
- for(let i=0;i<a.length;i+=4)power+=a[i]*a[i]
- levels.shift();levels.push(Math.min(1,2.05*Math.sqrt(Math.sqrt(power*4/a.length))))
- for(let i=0;i<levels.length;i++)meter.children[i].style.height=(2+levels[i]*20)+'px'
+ for(let i=0;i<a.length;i++)power+=a[i]*a[i]
+ // Logarithmic amplitude, gated near -58 dB. Only levels reach the overlay.
+ const level=Math.min(1,Math.max(0,(10*Math.log10(power/a.length+1e-9)+58)/45))
+ levels.shift();levels.push(level)
+ for(let i=0;i<levels.length;i++){
+  const edge=Math.min(1,(i+1)/6,(levels.length-i)/6)
+  meter.children[i].style.height=(3+levels[i]*edge*(ime?22:41))+'px'
+ }
+ if(state==='recording')desktop?.level?.(level)
 }
 let volatilePack=false,recordID=0,waiting=false
 const readyMessage=()=>volatilePack?'Ready · Low storage, pack available for this session only':!native&&!navigator.serviceWorker?.controller?'Ready · Keep this tab open while the app caches':'Ready offline'
-let state='idle',active='',worker,stream,context,node,shortcut=null,startText='',timer,generation=0,raw=''
+let previousText='',state='idle',active='',worker,stream,context,node,shortcut=null,startText='',timer,generation=0,raw=''
 function mode(next,msg){
  state=next;statusText(msg);desktop?.mode(next)
  if(next!=='loading')$('progress').hidden=true
  if(bubble&&next==='recording')$('live').textContent='Listening…'
  const recording=state==='recording',busy=state!=='ready'
  document.body.classList.toggle('on',recording)
+ mic.setAttribute('aria-label',recording?(ime?'Insert dictation':'Finish dictation'):'Start dictation')
  mic.disabled=busy&&!recording&&!(bubble&&state==='loading')
  $('cancel').hidden=!recording
  $('elapsed').hidden=meter.hidden=!recording
@@ -143,7 +154,7 @@ function workerBody(){
 }
 function fail(message){
  waiting=false;endAudio();volatilePack=false;active='';worker?.terminate();worker=null;mode('failed',message+' · Tap to retry')
- mic.disabled=false;mic.querySelector('span').textContent='Retry'
+ mic.disabled=false;mic.setAttribute('aria-label','Retry');mic.querySelector('span').textContent='Retry'
 }
 async function prepare(){
  const gen=++generation
@@ -169,7 +180,8 @@ async function prepare(){
      $('live').textContent=$('language').value==='hinglish'?roman(d.text):d.text
      $('live').scrollTop=$('live').scrollHeight
     }
-    out.value=startText+d.text;out.scrollTop=out.scrollHeight}
+    const live=$('language').value==='hinglish'&&$('style').value!=='raw'?roman(d.text):d.text
+    if(out.value!==startText+live){out.value=startText+live;out.scrollTop=out.scrollHeight;count()}}
    if(d.type==='done')complete(d.text)
   }
   w.postMessage({type:'load',wasm,files},[wasm,...files].map(b=>b.buffer))
@@ -184,7 +196,9 @@ window.onPcm=s=>{
  push(Float32Array.from(new Int16Array(bytes.buffer),x=>x/32768))
 }
 function endAudio(){
- clearInterval(timer);node?.disconnect();node=null
+ clearInterval(timer);if(node?.port)node.port.onmessage=null
+ else if(node)node.onaudioprocess=null
+ node?.disconnect();node=null
  stream?.getTracks().forEach(t=>t.stop());stream=null
  context?.close().catch(()=>{});context=null
  android?.stop()
@@ -200,12 +214,23 @@ async function start(global=null){
    await context.resume()
    stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,noiseSuppression:true,echoCancellation:true}})
    const source=context.createMediaStreamSource(stream)
-   node=context.createScriptProcessor(1024,1,1)
-   node.onaudioprocess=e=>push(e.inputBuffer.getChannelData(0).slice())
+   if(context.audioWorklet){
+    try{
+     await context.audioWorklet.addModule('capture.js')
+     node=new AudioWorkletNode(context,'boltz-capture')
+     node.port.onmessage=e=>push(e.data)
+    }catch{/* Older WebViews and custom protocols can lack worklet modules. */}
+   }
+   if(!node){
+    node=context.createScriptProcessor(1024,1,1)
+    node.onaudioprocess=e=>push(e.inputBuffer.getChannelData(0).slice())
+   }
+   stream.getAudioTracks()[0].onended=()=>stop()
    source.connect(node);node.connect(context.destination)
   }
   if(!native&&document.hidden){endAudio();mode('ready','Cancelled');return}
   worker.postMessage({type:'start',lang:$('language').value==='hinglish'?'hi':$('language').value})
+  previousText=out.value
   startText=global||ime?'':out.value+(out.value?'\n':'')
   out.value=startText;mode('recording','Listening…')
   const begin=performance.now()
@@ -221,17 +246,17 @@ function stop(cancel=false){
  if(state!=='recording')return
  endAudio()
  worker.postMessage({id:recordID,type:cancel?'cancel':'finish'})
- if(cancel){out.value=startText.trimEnd();mode('ready','Cancelled')}
+ if(cancel){out.value=previousText;mode('ready','Cancelled')}
  else mode('finishing','Finishing…')
 }
 function complete(text){
  raw=text
  const opts=settings(),s=clean(text,opts)
- out.value=startText+s
+ out.value=s?startText+s:previousText
  mode('ready',s?readyMessage():'No speech detected')
  if(!s)return
  if(opts.remember)save('history',[s,...read('history')||[]].slice(0,android?300:30))
- if(ime){if(android.insert(s))out.value='';else statusText('No active text field')}
+ if(ime){if(android.insert(s)){out.value='';count()}else statusText('No active text field')}
  if(shortcut&&opts.auto)desktop.paste(s,shortcut).then(statusText).catch(()=>statusText('Paste failed. Copy the transcript manually.'))
 }
 mic.onclick=()=>bubble&&state==='loading'?(waiting=!waiting,mic.classList.toggle('waiting',waiting)):state==='failed'?prepare():state==='recording'?stop():start()

@@ -1,44 +1,49 @@
-const $=s=>document.getElementById(s)
-for(let i=0;i<42;i++){
+const $=id=>document.getElementById(id)
+for(let i=0;i<57;i++){
  const bar=document.createElement('i')
- bar.style.height=4+Math.round(31*Math.abs(Math.sin(.28*i))*Math.abs(Math.cos(.87*i)))+'px'
- bar.style.animationDelay=-i*.185+'s';bar.style.background='#ff712e';$('wave').append(bar)
- if(i%2===0){const b=bar.cloneNode();b.style.background='';b.style.height=(parseInt(bar.style.height)*.61)+'px';$('signal').append(b)}
+ bar.style.height=5+Math.round(38*Math.abs(Math.sin(.215*i))*Math.abs(Math.cos(.72*i)))+'px'
+ bar.style.animationDelay=-i*.183+'s'
+ bar.style.background='hsl('+(189+i*1.68)+' 98% 74%)'
+ $('wave').append(bar)
 }
-for(const row of ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM']){
- const div=document.createElement('div')
- for(const k of row){const key=document.createElement('span');key.textContent=k;div.append(key)}
- $('keys').append(div)
-}
-const t=$('dictation'),play=$('play'),sample='Um, let’s meet at uh, five for coffee.'
+const t=$('dictation'),play=$('play'),sample='hey um can we meet at five'
 let interval,utterance
 function reset(){
- clearInterval(interval);interval=null;$('rec').textContent='●  DEMO'
+ clearInterval(interval);interval=null
  if(utterance){speechSynthesis.cancel();utterance=null}
- play.classList.remove('playing');play.setAttribute('aria-label','Play sample transcription')
- t.textContent=clean(sample);play.lastElementChild.textContent='0:04'
+ play.classList.remove('playing');play.setAttribute('aria-label','Play dictation example')
+ t.textContent=clean(sample);$('duration').textContent='0:04'
 }
 play.onclick=()=>{
  if(interval)return reset()
- $('rec').textContent='●  PLAYING';play.classList.add('playing');play.setAttribute('aria-label','Stop sample transcription')
- // Only the fixed example is spoken, never a visitor's text.
+ play.classList.add('playing');play.setAttribute('aria-label','Stop dictation example')
  if(window.speechSynthesis){
   const voice=speechSynthesis.getVoices().find(v=>v.localService&&v.lang.startsWith('en'))
   if(voice){
    utterance=new SpeechSynthesisUtterance(sample)
-   utterance.voice=voice;utterance.rate=.98
+   utterance.voice=voice;utterance.rate=.9
    speechSynthesis.speak(utterance)
   }
  }
  const start=performance.now()
  interval=setInterval(()=>{
   const elapsed=performance.now()-start
-  t.textContent=sample.slice(0,Math.floor(elapsed/90))
-  play.lastElementChild.textContent='0:0'+Math.floor(elapsed/1000)
-  if(elapsed>=4000){utterance=null;reset()}
+  t.textContent=sample.slice(0,1+Math.floor(elapsed/125))
+  $('duration').textContent='0:0'+Math.floor(elapsed/1000)
+  if(elapsed>=4000)reset()
  },75)
 }
-$('copySample').onclick=async()=>{try{await navigator.clipboard.writeText(t.textContent);$('copySample').textContent='Copied'}catch{getSelection().selectAllChildren(t)}setTimeout(()=>$('copySample').innerHTML='<svg><use href="#copy"/></svg>',1400)}
+$('copySample').onclick=async()=>{
+ const button=$('copySample'),icon=button.querySelector('svg').outerHTML
+ try{
+  await navigator.clipboard.writeText(t.textContent)
+  button.innerHTML='<svg viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></svg>'
+  button.disabled=true
+  setTimeout(()=>{button.innerHTML=icon;button.disabled=false},1400)
+ }catch{getSelection().selectAllChildren(t)}
+}
+document.querySelector('a[href="#ios"]').onclick=()=>$('ios').open=true
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav').classList.contains('open')){$('menu').click();$('menu').focus()}})
 const ex=[['Um, can you uh, send the file today?',{}],['कल meeting है।',{language:'hinglish'}],['Coffee next item milk next item bread.',{style:'list'}]]
 let chosen=0
 $('spoken').oninput=()=>$('written').textContent=clean($('spoken').value,ex[chosen][1])

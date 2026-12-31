@@ -35,3 +35,7 @@ Source attribution: Fontsource (https://fontsource.org/fonts/manrope/about).
 Bundled font metadata: Version 4.504, weight axis 200–800.
 Copyright 2019 The Manrope Project Authors (https://github.com/sharanda/manrope).
 SIL Open Font License 1.1. See Manrope-LICENSE.txt.
+
+Instrument Serif Italic © The Instrument Serif Project Authors, OFL 1.1.
+See InstrumentSerif-LICENSE.txt. Platform symbols from Simple Icons 11.15.0
+(CC0). Brand names and marks belong to their respective owners.

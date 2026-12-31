@@ -21,7 +21,7 @@ const server=http.createServer(async(req,res)=>{
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base='http://127.0.0.1:'+server.address().port;
- const browser=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
  async function pageFor(width){
   const context=await browser.newContext({viewport:{width,height:850},serviceWorkers:'block',permissions:['microphone']});
   // Only localhost requests are permitted: tests never fetch releases or send data externally.
@@ -39,23 +39,13 @@ const server=http.createServer(async(req,res)=>{
     const m=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth,cta:[...document.querySelectorAll('.cta a')].map(e=>({x:e.getBoundingClientRect().left,r:e.getBoundingClientRect().right,h:e.getBoundingClientRect().height})),links:[...document.querySelectorAll('[data-file]')].map(e=>e.getAttribute('href'))}));
     assert(m.scroll<=m.viewport+1,'Horizontal overflow at '+width+': '+JSON.stringify(m));
     assert(m.cta.every(x=>x.x>=-1&&x.r<=m.viewport+1&&x.h>=44),'CTA clipped or too small at '+width);
-    assert.equal(m.links.length,6);
+    assert.equal(m.links.length,5);
     assert(m.links.every(x=>x?.startsWith('https://github.com/Aadigarg111/Boltz/releases/download/')),'Bad release link');
-    assert.equal(await page.locator('#nav a[href="tools.html"]').count(),1);
-    assert.equal(await page.locator('#nav a[href="developers.html"]').count(),1);
+    assert.equal(await page.locator('a[href*="tools.html"],a[href*="studio.html"],a[href*="developers.html"],[data-product-link]').count(),0);
     assert.equal(await page.locator('.cta a[href="dictate.html"]').count(),1);
-    const productRoutes=[['studio.html','Boltz Studio · Local transcription','Audio Studio'],['image-tools.html','Boltz Image Lab · Private image tools','Image Lab'],['audio-tools.html','Boltz Audio Lab · Private audio tools','Audio Lab'],['document-tools.html','Boltz Document Lab · Images to PDF','Document Lab'],['developers.html','Developers — Boltz','Build with Boltz']];
-    assert.deepEqual(await page.locator('[data-product-link]').evaluateAll(els=>els.map(e=>e.getAttribute('href'))),productRoutes.map(x=>x[0]));
-    const productBoxes=await page.locator('[data-product-link]').evaluateAll(els=>els.map(e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height,overflow:e.scrollWidth>e.clientWidth+1}}));
-    assert(productBoxes.every(b=>b.x>=-1&&b.r<=width+1&&b.w>=44&&b.h>=44&&!b.overflow),'Workspace cards clipped at '+width);
-    for(let i=0;i<productBoxes.length;i++)for(let j=i+1;j<productBoxes.length;j++){
-      const a=productBoxes[i],b=productBoxes[j];assert(a.r<=b.x+1||b.r<=a.x+1||a.b<=b.y+1||b.b<=a.y+1,'Workspace overlap at '+width);
-    }
-    for(const [, ,name] of productRoutes)assert.equal(await page.getByRole('link',{name,exact:true}).count(),1,'Missing accessible product name '+name);
-    for(const [file,title] of [['tools.html','Tools — Boltz'],...productRoutes]){
-      const res=await page.request.get(base+'/'+file);assert.equal(res.status(),200,'Missing real tool '+file);
-      assert((await res.text()).includes('<title>'+title+'</title>'),'Wrong page '+file);
-    }
+    assert.equal(await page.locator('.marks a').count(),6);
+    assert(await page.locator('.art img').evaluate(img=>img.naturalWidth>0),'Waveform illustration');
+    assert(await page.locator('h1').evaluate(h=>h.getBoundingClientRect().height<parseFloat(getComputedStyle(h).lineHeight)*2.1),'Hero must fit on two lines');
     assert(await page.locator('.skip-link').evaluate(e=>e.getBoundingClientRect().width===1&&getComputedStyle(e).clipPath!=='none'),'Unfocused skip link must stay visually hidden');
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(()=>document.activeElement.className),'skip-link','Skip navigation should be first');
@@ -70,28 +60,22 @@ const server=http.createServer(async(req,res)=>{
     if(width<=980){
      await page.locator('#menu').click();
      assert.equal(await page.locator('#menu').getAttribute('aria-expanded'),'true');
-     assert(await page.locator('#nav a[href="tools.html"]').isVisible());assert(await page.locator('#nav a[href="developers.html"]').isVisible());
+     assert(await page.locator('#nav a[href="#languages"]').isVisible());assert(await page.locator('#nav a[href="#downloads"]').isVisible());
      await page.locator('#menu').click();
      assert.equal(await page.locator('#menu').getAttribute('aria-expanded'),'false');
-     if(width===390){await page.locator('#menu').click();await page.locator('#nav a[href="tools.html"]').click();await page.waitForURL(base+'/tools.html');assert.equal(await page.title(),'Tools — Boltz');await page.goBack();}
     }else{
-     assert(await page.locator('#nav a[href="tools.html"]').isVisible());assert(await page.locator('#nav a[href="developers.html"]').isVisible());
+     assert(await page.locator('#nav a[href="#languages"]').isVisible());assert(await page.locator('#nav a[href="#downloads"]').isVisible());
     }
     if(width===1280){
      await page.locator('#play').click();
      assert(await page.locator('#play').evaluate(e=>e.classList.contains('playing')));
      await page.waitForFunction(()=>!document.querySelector('#play').classList.contains('playing'),{},{timeout:10000});
-     assert.equal(await page.locator('#dictation').textContent(),'Let’s meet at five for coffee.');
+     assert.equal(await page.locator('#dictation').textContent(),'Hey, can we meet at five?');
     }
-    if(width===390){
-      for(const [file,title,name] of productRoutes){
-        await page.getByRole('link',{name,exact:true}).click();
-        await page.waitForURL(base+'/'+file);assert.equal(await page.title(),title,'Wrong product entry '+name);
-        await page.goBack();
-      }
-    }
+    await page.locator('.marks a[href="#ios"]').click();
+    assert(await page.locator('#ios').evaluate(d=>d.open));
     assert.deepEqual(errors,[]);
-    console.log('PASS landing viewport '+width+'px; downloads, interactive examples, five real product links, card bounds, keyboard navigation');
+    console.log('PASS landing viewport '+width+'px; downloads, interactive examples, voice-only navigation, platform links, keyboard navigation');
    } finally { await context.close(); }
   }
   const {page,context,errors}=await pageFor(390);
@@ -112,7 +96,9 @@ const server=http.createServer(async(req,res)=>{
    assert.equal(await page.locator('#out').inputValue(),'Can you send the file today?');
    await page.locator('#mic').click();
    await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='Listening…',{},{timeout:15000});
+   await page.waitForFunction(()=>[...document.querySelectorAll('#meter i')].some(e=>parseFloat(e.style.height)>5));
    await page.locator('#cancel').click();
+   assert.equal(await page.locator('#out').inputValue(),'Can you send the file today?');
    await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='Cancelled',{},{timeout:15000});
    assert.equal(await page.locator('#mic').isEnabled(),true);
    await page.locator('#language').selectOption('hinglish');
