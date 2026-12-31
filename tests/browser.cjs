@@ -39,6 +39,16 @@ const server=http.createServer(async(req,res)=>{
     const m=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth,cta:[...document.querySelectorAll('.cta a')].map(e=>({x:e.getBoundingClientRect().left,r:e.getBoundingClientRect().right,h:e.getBoundingClientRect().height})),links:[...document.querySelectorAll('[data-file]')].map(e=>e.getAttribute('href'))}));
     assert(m.scroll<=m.viewport+1,'Horizontal overflow at '+width+': '+JSON.stringify(m));
     assert(m.cta.every(x=>x.x>=-1&&x.r<=m.viewport+1&&x.h>=44),'CTA clipped or too small at '+width);
+    const badge=page.locator('.release-badge'),credit=page.locator('footer .maker-credit');
+    assert.equal(await badge.getAttribute('href'),'https://github.com/Aadigarg111/Boltz/releases/tag/v0.5.0');
+    assert.match(await badge.textContent(),/Just launched.*v0\.5\.0 Preview/);
+    assert.equal(await credit.getAttribute('href'),'https://aadigarg.in');
+    assert.equal((await credit.textContent()).trim(),'Made by Aadi');
+    for(const element of [badge,credit]){
+     assert(await element.isVisible(),'Launch badge and maker link must be visible');
+     const box=await element.boundingBox();
+     assert(box&&box.x>=-1&&box.x+box.width<=m.viewport+1&&box.height>=44,'Badge or maker link clipped or too small at '+width);
+    }
     assert.equal(m.links.length,5);
     const root='https://github.com/Aadigarg111/Boltz/releases/download/';
     assert.deepEqual(m.links,[
