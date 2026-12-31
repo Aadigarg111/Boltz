@@ -10,6 +10,8 @@ import java.io.*;
 public final class VoiceView extends WebView {
   private final VoiceKeyboard keyboard;
   private final FloatingMic floating;
+  private volatile int requestId=-1;
+  private final android.os.Handler main=new android.os.Handler(android.os.Looper.getMainLooper());
   private volatile long session = -1;
   private volatile boolean disposed;
   private volatile AudioRecord recorder;
@@ -25,6 +27,10 @@ public final class VoiceView extends WebView {
     setWebViewClient(new WebViewClient(){
       @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r){
+        // The only network exception is the opt-in HTTPS cleanup function.
+        if("https://boltz.aadigarg.in/api/cleanup".equals(r.getUrl().toString()) &&
+           ("POST".equals(r.getMethod())||"OPTIONS".equals(r.getMethod())) &&
+           c.getSharedPreferences("mic",0).getBoolean("ai",false))return null;
         String path=r.getUrl().getPath();
         if("app.boltz.invalid".equals(r.getUrl().getHost())&&path!=null&&path.matches("/(models/)?[a-zA-Z0-9._-]+")&&!path.contains("..")){
           String mime=path.endsWith(".html")?"text/html":path.endsWith(".css")?"text/css":path.endsWith(".js")?"application/javascript":path.endsWith(".svg")?"image/svg+xml":path.endsWith(".webp")?"image/webp":path.endsWith(".png")?"image/png":path.endsWith(".woff2")?"font/woff2":path.endsWith(".wasm")?"application/wasm":"application/octet-stream";
@@ -41,6 +47,8 @@ public final class VoiceView extends WebView {
   void send(String code){new android.os.Handler(android.os.Looper.getMainLooper()).post(()->{if(!disposed)evaluateJavascript(code,null);});}
   synchronized void dispose(){if(disposed)return;disposed=true;stop();destroy();}
   synchronized void stop(){
+    requestId=-1;
+    main.post(()->MicService.release(this));
     AudioRecord a=recorder;recorder=null;
     if(a!=null){
       try{a.stop();}catch(RuntimeException ignored){}
@@ -91,8 +99,45 @@ public final class VoiceView extends WebView {
       return true;
     }catch(RuntimeException e){stop();session=-1;target=null;return false;}
   }
+  void result(int id,boolean ok){send("window.micResult?.("+id+","+ok+")");}
+  synchronized boolean openSession(int id){
+    return !disposed&&id==requestId&&record();
+  }
   public final class Bridge{
-    @JavascriptInterface public boolean start(){return record();}
+    @JavascriptInterface public void startSession(int id){
+      if(disposed||keyboard==null&&floating==null){result(id,false);return;}
+      requestId=id;
+      main.post(()->{
+        if(!disposed&&requestId==id)MicService.request(VoiceView.this,id);
+      });
+    }
+    @JavascriptInterface public boolean sessionReady(){return MicService.ready();}
+    @JavascriptInterface public void arm(){
+      if(getContext() instanceof MainActivity)main.post(()->((MainActivity)getContext()).toggleSession());
+    }
+    @JavascriptInterface public void enableCleanup(boolean enabled){
+      if(getContext() instanceof MainActivity)
+        getContext().getSharedPreferences("mic",0).edit().putBoolean("ai",enabled).apply();
+    }
+    @JavascriptInterface public void chime(){
+      main.post(()->{
+        if(recorder==null)return;
+        try{
+          ToneGenerator tone=new ToneGenerator(AudioManager.STREAM_MUSIC,20);
+          tone.startTone(ToneGenerator.TONE_PROP_BEEP,85);
+          main.postDelayed(tone::release,180);
+        }catch(RuntimeException unavailable){}
+      });
+    }
+    @JavascriptInterface public void recovery(boolean visible){
+      if(floating!=null)floating.recovery(visible);
+    }
+    @JavascriptInterface public boolean retryPaste(){return floating!=null&&floating.retryPaste(session);}
+    @JavascriptInterface public boolean connected(){return FloatingMic.connected;}
+    @JavascriptInterface public void consent(boolean allowed){
+      if(getContext() instanceof MainActivity)getContext().getSharedPreferences("mic",0).edit().putBoolean("consent",allowed).apply();
+    }
+    @JavascriptInterface public boolean start(){return keyboard==null&&floating==null&&record();}
     @JavascriptInterface public void stop(){VoiceView.this.stop();}
     @JavascriptInterface public boolean insert(String t){
       if(disposed||t==null||t.trim().isEmpty())return false;

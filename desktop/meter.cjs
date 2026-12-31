@@ -15,3 +15,26 @@ window.addEventListener('DOMContentLoaded',()=>{
   bars.forEach((bar,i)=>bar.style.height=3+levels[i]*25+'px')
  })
 })
+window.addEventListener('DOMContentLoaded',()=>{
+ const talk=document.getElementById('talk'),action=document.getElementById('action')
+ const post=type=>ipcRenderer.send('bar',type)
+ let state='idle',pointer=null
+ ipcRenderer.on('bar-state',(_,next,label)=>{
+  state=next
+  const busy=['recording','starting','finishing'].includes(state)
+  document.body.classList.toggle('recording',state==='recording')
+  document.getElementById('label').textContent=label
+  action.textContent=busy?'×':'⋯'
+  action.title=busy?'Cancel':'Open Boltz'
+  talk.title=busy?'Finish':'Hold to dictate or click for hands-free'
+ })
+ action.onclick=()=>post(action.title==='Cancel'?'esc':'open')
+ talk.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return
+  if(state==='recording')return post('finish')
+  if(state!=='ready')return
+  pointer=e.pointerId;talk.setPointerCapture(pointer);post('press')
+ }
+ talk.onpointerup=e=>{if(pointer===e.pointerId){pointer=null;post('release')}}
+ talk.onlostpointercapture=talk.onpointercancel=e=>{if(pointer===e.pointerId){pointer=null;post('esc')}}
+})

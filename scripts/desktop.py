@@ -12,7 +12,7 @@ for d in root.glob('electron-v40.0.0-*'):
  res=d/'Electron.app/Contents/Resources' if mac else d/'resources'
  (res/'default_app.asar').unlink(missing_ok=True)
  a=res/'app';a.mkdir(exist_ok=True)
- for f in ['main.cjs','preload.cjs','meter.cjs','package.json']:shutil.copy('desktop/'+f,a/f)
+ for f in ['main.cjs','preload.cjs','meter.cjs','bar.html','gesture.cjs','windows.cjs','package.json']:shutil.copy('desktop/'+f,a/f)
  stage(a/'web')
  if mac:
   info=res.parent/'Info.plist'; data=plistlib.loads(info.read_bytes())
@@ -23,6 +23,8 @@ for d in root.glob('electron-v40.0.0-*'):
   (d/'Electron.app').rename(d/'Boltz.app')
   subprocess.run(['zip','-qyr1',str(out/('Boltz-macOS-'+d.name.split('-')[-1]+'.zip')),'Boltz.app','LICENSE','LICENSES.chromium.html'],cwd=d,check=True)
  elif 'win32' in d.name:
+  cc=os.environ.get('BOLTZ_WINDOWS_CC','x86_64-w64-mingw32-gcc')
+  subprocess.run([cc,'-O2','-s','-Wall','-o',str(a/'BoltzInput.exe'),'desktop/windows.c','-luser32'],check=True)
   if (d/'electron.exe').exists():(d/'electron.exe').rename(d/'Boltz.exe')
   clean=out/'uninstall.nsh'
   with clean.open('w') as fp:

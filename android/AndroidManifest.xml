@@ -1,7 +1,12 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.boltzvoice.android" android:versionCode="6" android:versionName="0.4.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.boltzvoice.android" android:versionCode="7" android:versionName="0.5.0">
 <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
 <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 <application android:label="Boltz" android:allowBackup="false" android:icon="@drawable/icon" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar">
+<service android:name="in.boltzvoice.ime.MicService" android:exported="false" android:foregroundServiceType="microphone"/>
 <activity android:name="in.boltzvoice.ime.MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
 <service android:name="in.boltzvoice.ime.VoiceKeyboard" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true" android:label="Boltz Voice">

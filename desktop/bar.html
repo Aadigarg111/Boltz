@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<style>
+ *{box-sizing:border-box}
+ body{margin:0;padding:4px 6px;height:50px;border:1px solid #555572;border-radius:26px;color:white;display:flex;align-items:center;justify-content:space-between;gap:7px;background:linear-gradient(120deg,#282a41fa,#0c0c18fa);font:600 13px 'Segoe UI',system-ui;user-select:none}
+ button{position:relative;flex:none;display:grid;place-items:center;border:0;cursor:pointer;width:36px;height:36px;border-radius:50%;background:#ffffff0c;color:white;font:20px system-ui;touch-action:none}
+ button:hover{background:#ffffff30}
+ #talk{background:linear-gradient(140deg,#aceaff,#b3a6ff);color:#161534}
+ svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+ #drag{-webkit-app-region:drag;flex:1;display:grid;place-items:center;cursor:move;height:100%;overflow:hidden}
+ #waveform{display:flex;align-items:center;gap:2px;height:28px}i{width:2px;height:3px;border-radius:4px;transition:height 55ms linear}
+ #label{white-space:nowrap;font-size:12px}body:not(.recording) #waveform,.recording #label,body:not(.recording) #check,.recording #mic{display:none}
+</style>
+<body><button id="talk" title="Hold to dictate or click for hands-free"><svg id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg><svg id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></svg></button>
+<div id="drag" title="Drag to move"><div id="waveform"></div><span id="label">Loading…</span></div>
+<button id="action" title="Open Boltz">⋯</button></body>
+</html>

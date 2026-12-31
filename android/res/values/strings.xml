@@ -1,4 +1,4 @@
 <resources>
     <bool name="bubble_supported">false</bool>
-    <string name="bubble_info">Boltz checks keyboard visibility and the focused editor to show a microphone above your keyboard. Tap to record locally, then tap again to insert at the cursor. Password fields are skipped. No screen text or audio is uploaded. Turn off this service to remove the mic.</string>
+    <string name="bubble_info">Boltz checks keyboard visibility and the focused editor to show a microphone above your keyboard. Hold and release to dictate, or tap for hands-free. Password fields are skipped. Existing field text is never read. Audio stays on the device. Online cleanup sends dictated text only when enabled. Turn off this service to remove the mic.</string>
 </resources>

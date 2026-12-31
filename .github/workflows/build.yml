@@ -31,6 +31,10 @@ jobs:
           bash tests/android-signing.sh
           bash scripts/models.sh
           node tests/clean.cjs
+          npm ci --ignore-scripts --no-fund --no-audit
+          bash scripts/correction.sh
+          node tests/voice-edit.cjs
+          node tests/desktop-focus.cjs
           node tests/engine.cjs
           node tests/fast.cjs
           for file in web/*.js desktop/*.cjs; do node --check "$file"; done
@@ -57,7 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - if: matrix.target == 'win32-x64'
-        run: sudo apt-get update && sudo apt-get install -y nsis
+        run: sudo apt-get update && sudo apt-get install -y nsis gcc-mingw-w64-x86-64
       - run: |
           bash scripts/models.sh
           python3 scripts/runtime.py "${{ matrix.target }}"

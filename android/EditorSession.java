@@ -26,6 +26,10 @@ final class EditorSession {
 
   // Android InputType's stable class/variation masks and values. Keep this
   // pure Java so we can test field handling without a device or Android mocks.
+  static boolean allowsBubble(int inputType,int imeOptions) {
+    // Respect IME_FLAG_NO_PERSONALIZED_LEARNING (private/incognito editors).
+    return (imeOptions & 0x01000000)==0 && permits(inputType,true);
+  }
   static boolean permits(int inputType, boolean textOnly) {
     int kind = inputType & 0x0f;
     int variation = inputType & 0xff0;

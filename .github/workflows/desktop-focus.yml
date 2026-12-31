@@ -38,12 +38,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Test desktop session races and native PowerShell syntax
+      - name: Test desktop session races and native shortcut helper
         run: |
           node --check desktop/main.cjs
           node --check desktop/preload.cjs
           node --check web/app.js
-          node tests/desktop-focus.cjs --windows-powershell
+          node tests/desktop-focus.cjs
+          gcc -Wall -Werror -o BoltzInput.exe desktop/windows.c -luser32
+          node tests/windows-helper.cjs
   windows-preview-package:
     # Main's regular preview workflow already cross-compiles Windows.
     if: github.event_name != 'push'
@@ -57,7 +59,7 @@ jobs:
       - name: Build unsigned offline Windows preview installer
         run: |
           sudo apt-get update
-          sudo apt-get install -y nsis
+          sudo apt-get install -y nsis gcc-mingw-w64-x86-64
           bash scripts/models.sh
           python3 scripts/runtime.py win32-x64
           python3 scripts/desktop.py runtime out

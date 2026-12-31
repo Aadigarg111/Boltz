@@ -9,6 +9,9 @@ public final class EditorSessionTest {
   }
 
   private static void fieldTypes() {
+    check(!EditorSession.allowsBubble(1,0x01000000),"incognito text");
+    check(!EditorSession.allowsBubble(0x81,0),"password");
+    check(EditorSession.allowsBubble(1,6),"normal editor");
     // Stable Android InputType bits, including common flags in the high bits.
     for (int flags : new int[]{0, 0x1000, 0x80000, 0x20000 | 0x4000}) {
       for (int type : new int[]{0x81, 0x91, 0xe1, 0x12, 0}) {

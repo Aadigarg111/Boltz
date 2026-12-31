@@ -61,15 +61,22 @@ header img{width:31px}
 <p>Boltz adds a mic above your keyboard. Your voice turns into text on this phone, even offline.</p>
 <article>
 <div class="row"><svg><use href="#mic"/></svg><div><b>Microphone</b><small>Only used while you’re recording.</small><button class="white" id="grant">Allow</button></div></div>
-<div class="row"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 16h8"/></svg><div><b>Accessibility</b><small>Android grants screen access. Boltz checks the keyboard position and field type to show the mic and insert text. It skips password fields.</small><button id="access" class="white">Open settings</button><br><button class="tip" id="trouble">Can’t switch it on?</button><small hidden id="help">Select Boltz floating mic under Installed apps or Downloaded apps. If Android says Restricted setting, open Boltz App info and follow Android’s on-screen security instructions. Only allow accessibility if you trust this app and understand the access. Boltz cannot grant this permission for you. If you prefer, use the editor or Boltz Voice keyboard instead.</small><button class="tip" id="accessInfo">Open Boltz App info ↗</button></div></div>
+<div class="row"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 16h8"/></svg><div><b>Accessibility</b><small>Android grants screen access. Boltz checks the keyboard position and field type to show the mic and insert text. It skips password fields.</small><label class="row"><input type="checkbox" id="consent"><span>I agree to let Boltz use Accessibility to show the mic and insert my dictation. It does not read existing field text.</span></label><button id="access" class="white">Open settings</button><br><button class="tip" id="trouble">Can’t switch it on?</button><small hidden id="help">Select Boltz floating mic under Installed apps or Downloaded apps. If Android says Restricted setting, open Boltz App info and follow Android’s on-screen security instructions. Only allow accessibility if you trust this app and understand the access. Boltz cannot grant this permission for you. If you prefer, use the editor or Boltz Voice keyboard instead.</small><button class="tip" id="accessInfo">Open Boltz App info ↗</button></div></div>
 <div class="row"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M10 2h4M13 8l-3 5h4l-3 5"/></svg><div><b>Keep it running (optional)</b><small>If the mic disappears, review Boltz battery usage in App info.</small><button class="tip" id="battery">App info ↗</button></div></div></article>
 <footer><button class="white" id="begin" disabled>Start using Boltz</button><button class="minor" id="direct">Use the editor instead</button></footer>
 </section>
 <section id="home" hidden>
 <header><img src="icon.png" alt=""><h2>Boltz</h2><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M3 5h12m4 0h2M3 12h3m4 0h11M3 19h9m4 0h5M15 2v6M9 9v6m5 1v6"/></svg></button></header>
 <article><label class="row"><div><b id="micTitle"></b><small id="desc"></small></div><input class="switch" id="toggle" type="checkbox"></label></article>
-<h3>Try it</h3><textarea id="test" dir="auto" placeholder="Tap here, then tap the mic button above your keyboard and talk."></textarea>
-<p class="help">Drag the mic to move it. Tap ✓ to insert your words or × to cancel.</p>
+<h3>Try it</h3><textarea id="test" dir="auto" placeholder="Tap here, then hold the floating mic to talk."></textarea>
+<p class="help">Hold to talk, release to insert. Slide up to cancel. For hands-free, tap once and finish with ✓ or cancel with ×. Drag to either edge.</p>
+<article id="repair" hidden><div class="row"><div><b>Reconnect the microphone</b><small id="repairWhy"></small><button class="white" id="fix">Review setup</button></div></div></article>
+<details><summary>Having trouble recording?</summary>
+<p>If Android blocks the mic in another app, start a mic session here first. It ends after 10 idle minutes. Audio is captured only during dictation. Allow notifications to see the Stop button.</p>
+<button class="white" id="arm">Start mic session</button>
+<p class="help">If the bubble disappears, check Accessibility and your phone’s battery and background activity settings. Some Xiaomi, Vivo, Oppo and Samsung phones limit background apps.</p>
+<button class="tip" id="repairBattery">Open app info ↗</button></details>
+
 <div class="between"><h3>Recent</h3><button id="clear">Clear all</button></div><div id="list"></div>
 </section>
 <section id="settings" hidden>
@@ -81,11 +88,16 @@ header img{width:31px}
 <details><summary><div><b>Your words</b><small>Names, terms and custom phrases</small></div></summary>
 <p>Use one replacement per line.</p><textarea id="dictionary" placeholder="git hub=GitHub" aria-label="Dictionary"></textarea><textarea id="snippets" placeholder="sign off=Thanks, Aadi" aria-label="Snippets"></textarea></details>
 <label class="row"><div><b>Remove “um” and “uh”</b><small>Except in Verbatim mode</small></div><input class="switch" id="filler" type="checkbox" checked></label></article>
+<h3>Voice typing</h3><article>
+<label class="row"><div><b>Start sound</b><small>Wait for the sound, then speak.</small></div><input class="switch" id="chime" type="checkbox" checked></label>
+<label class="row"><div><b>Voice commands</b><small>Try “command uppercase hello world” or “command bullet list tea next item milk”.</small></div><input class="switch" id="voiceCommands" type="checkbox" checked></label>
+<label class="row"><div><b>English AI cleanup</b><small>In Polished mode, send finished text including expanded snippets to the Boltz server for editing. Boltz processes it in memory without saving it. Avoid sensitive content. Review edits before sharing. Audio stays here. Uses local formatting if unavailable.</small></div><input class="switch" id="ai" type="checkbox"></label>
+</article>
 <h3>Mic button</h3><article><div class="row"><div><b>Size</b><div class="size"><input id="size" aria-label="Mic size" type="range" min="44" max="72" step="4" value="56"><span id="orb"><svg><use href="#mic"/></svg></span></div></div></div>
 <label class="row"><div><b>Show words as you speak</b><small>Preview text above the controls</small></div><input class="switch" id="live" type="checkbox" checked></label>
 <label class="row"><div><b>Vibrate on tap</b></div><input class="switch" id="vibrate" type="checkbox" checked></label></article>
 <h3>Privacy</h3><article><label class="row"><div><b>Keep recent dictations</b><small>The last 300, only on this phone</small></div><input class="switch" id="remember" type="checkbox"></label></article>
-<h3>About</h3><article><details><summary><div><b>Boltz 0.4.1</b><small>Licences and speech recognition</small></div></summary><p>TinyASR · Apache 2.0<br>Silero VAD · MIT<br>Manrope · OFL 1.1</p></details>
+<h3>About</h3><article><details><summary><div><b>Boltz 0.5.0</b><small>Licences and speech recognition</small></div></summary><p>TinyASR · Apache 2.0<br>Silero VAD · MIT<br>Manrope · OFL 1.1</p></details>
 <button class="row" id="editor">Open dictation editor ›</button><button class="row" id="keyboard">Alternative voice keyboard ›</button></article></section>
 <script>
 const el=id=>document.getElementById(id),read=k=>JSON.parse(localStorage.getItem('bz-'+k)),save=(k,v)=>localStorage.setItem('bz-'+k,JSON.stringify(v))
@@ -106,23 +118,36 @@ function sync(){
  el('current').textContent=el('language').selectedOptions[0].text
  Voice.prefs(el('toggle').checked,n,el('live').checked)
 }
-for(const key of ['language','style','dictionary','snippets','filler','live','vibrate','remember','size']){
+for(const key of ['language','style','dictionary','snippets','filler','live','vibrate','remember','size','chime','ai','voiceCommands','consent']){
  const f=el(key),prop=f.type==='checkbox'?'checked':'value'
  if(read(key)!=null)f[prop]=read(key)
- f.oninput=()=>{save(key,f[prop]);sync()}
+ f.oninput=()=>{
+  save(key,f[prop])
+  if(key==='ai')Voice.enableCleanup(f.checked)
+  if(key==='consent'){Voice.consent(f.checked);checkFloating();return}
+  sync()
+ }
 }
 function checkFloating(){
  const ok=Voice.granted(),access=Voice.supportsBubble()&&Voice.enabled()
+ const agreed=el('consent').checked
+ el('arm').textContent=Voice.sessionReady()?'Stop mic session':'Start mic session'
+ el('arm').disabled=!ok
+ el('repair').hidden=!read('done')||read('toggle')===false||ok&&access&&agreed&&Voice.connected()
+ el('repairWhy').textContent=!ok?'Restore microphone permission.':!agreed?'Review the Accessibility disclosure.':!access?'Enable Boltz in Accessibility.':'Android disconnected the service. Switch Boltz off and on in Accessibility, then check battery settings.'
  el('grant').disabled=ok;el('grant').textContent=ok?'Allowed ✓':read('asked')?'App settings':'Allow'
- el('access').disabled=access||!Voice.supportsBubble()
- el('access').textContent=access?'Enabled ✓':Voice.supportsBubble()?'Open settings':'Requires Android 13+'
- el('begin').disabled=!(ok&&access)
- const on=ok&&access&&read('toggle')!==false
+ el('access').disabled=!agreed||!Voice.supportsBubble()
+ el('access').textContent=access?'Manage Accessibility':Voice.supportsBubble()?'Open settings':'Requires Android 13+'
+ el('begin').disabled=!(ok&&access&&agreed)
+ const on=ok&&access&&agreed&&read('done')&&read('toggle')!==false
  el('toggle').checked=on
  el('micTitle').textContent='The mic button is '+(on?'on':'off')
  el('desc').textContent=on?'It shows whenever your keyboard is open.':'Switch it on to dictate in other apps.'
  sync();recent()
 }
+el('arm').onclick=()=>{Voice.arm();setTimeout(checkFloating,700)}
+el('fix').onclick=()=>show('setup')
+el('repairBattery').onclick=()=>Voice.details()
 el('grant').onclick=()=>{if(read('asked'))Voice.details();else{save('asked',true);Voice.requestMic()}}
 el('access').onclick=()=>Voice.floatingSetup()
 el('battery').onclick=el('accessInfo').onclick=()=>Voice.details()
@@ -135,6 +160,6 @@ el('editor').onclick=el('direct').onclick=()=>Voice.editor()
 el('keyboard').onclick=()=>Voice.setup()
 el('clear').onclick=()=>{if(el('clear').textContent==='Confirm'){save('history',[]);recent();el('clear').textContent='Clear all'}else{el('clear').textContent='Confirm';setTimeout(()=>el('clear').textContent='Clear all',4000)}}
 window.backPage=()=>{if(!el('settings').hidden||(!el('setup').hidden&&read('done'))){el('back').click();return true}return false}
-window.addEventListener('storage',e=>{if(e.key==='bz-history')recent()})
-checkFloating();show(read('done')?'home':'setup')
+window.addEventListener('storage',e=>{if(e.key==='bz-history')recent();else if(e.key?.startsWith('bz-')){const f=el(e.key.slice(3));if(f)f[f.type==='checkbox'?'checked':'value']=JSON.parse(e.newValue)}})
+checkFloating();show(read('done')&&read('consent')?'home':'setup')
 </script></html>
