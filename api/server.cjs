@@ -4,7 +4,8 @@ const p=require('./platform.cjs');
 const languages=new Set(['en','ru','uk','hi','mr','ur']);
 const db=p.open();
 const max=15*16000*2;
-let busy=false,pending=0;
+const maxPending=4,pendingKeys=new Set();
+let busy=false;
 let worker;
 function infer(type,payload,lang){
  return new Promise((resolve,reject)=>{
@@ -19,6 +20,7 @@ function infer(type,payload,lang){
  });
 }
 function json(res,status,body){if(status>=400)res.setHeader('Connection','close');res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(body));}
+function unavailable(res){res.setHeader('Retry-After','2');return json(res,503,{error:'Engine busy'});}
 function read(req,limit){return new Promise((resolve,reject)=>{
  let n=0,done=false;const chunks=[];
  const finish=(error)=>{if(done)return;done=true;clearTimeout(timer);req.off('data',data);req.off('end',end);req.off('aborted',aborted);if(error){req.pause();reject(error);}else resolve(Buffer.concat(chunks));};
@@ -45,8 +47,10 @@ async function route(req,res){
  const url=new URL(req.url,'http://localhost');
  const type=url.pathname==='/v1/transcribe'?'stt':url.pathname==='/v1/speech'?'tts':null;
  if(req.method!=='POST'||!type)return json(res,404,{error:'Not found'});
- if(busy||pending>=1){res.setHeader('Retry-After','2');return json(res,503,{error:'Engine busy'});}
- pending++;let amount=0,m=null,locked=false;
+ // Keep uploads bounded independently of inference. One stalled upload cannot
+ // hold the only worker hostage; each key has at most one pending request.
+ if(busy||pendingKeys.size>=maxPending||pendingKeys.has(key.id))return unavailable(res);
+ pendingKeys.add(key.id);let amount=0,m=null,locked=false;
  try{
   const lang=url.searchParams.get('language')||'en';
   if(type==='stt'&&!languages.has(lang))return json(res,400,{error:'Unsupported language'});
@@ -58,7 +62,11 @@ async function route(req,res){
   let payload;
   if(type==='stt'){if(!b.length||b.length%2)return json(res,400,{error:'Expected mono signed PCM16LE at 16000Hz'});amount=Math.ceil(b.length/32000);payload=b;}
   else{let j;try{j=JSON.parse(b);}catch{return json(res,400,{error:'Invalid JSON'});}if(typeof j?.text!=='string'||!j.text.trim()||[...j.text].length>1000||!/^[\x20-\x7e\r\n\t]+$/.test(j.text))return json(res,400,{error:'Expected 1–1000 English ASCII characters'});payload=j.text;amount=[...payload].length;}
+  if(req.aborted||res.destroyed)return;
   if(!p.lookup(db,token[1]))return json(res,401,{error:'Invalid API key'});
+  // More than one upload may finish nearly together. Recheck immediately before
+  // reservation and claim the worker synchronously (no await between them).
+  if(busy)return unavailable(res);
   m=p.reserve(db,key,type,amount);
   if(!m)return json(res,429,{error:'Monthly quota exceeded'});
   busy=locked=true;
@@ -67,7 +75,7 @@ async function route(req,res){
   if(type==='stt')return json(res,200,{text:out,language:lang,audioSeconds:payload.length/32000});
   const wav=Buffer.from(out);res.writeHead(200,{'Content-Type':'audio/wav','Content-Length':wav.length,'Cache-Control':'no-store'});res.end(wav);
  }catch(e){if(m)p.refund(db,key,type,amount,m);if(!res.headersSent&&!res.destroyed){if(e.status)res.setHeader('Connection','close');json(res,e.status||503,{error:e.status===408?'Body timeout':e.status===413?'Body too large':e.status===400?'Invalid body':'Engine unavailable'});}}
- finally{if(locked)busy=false;pending--;}
+ finally{if(locked)busy=false;pendingKeys.delete(key.id);}
 }
 const server=http.createServer((req,res)=>{route(req,res).catch(()=>{if(!res.headersSent&&!res.destroyed)json(res,503,{error:'Service unavailable'});else if(!res.destroyed)res.destroy();});});
 server.requestTimeout=25000;server.headersTimeout=10000;server.maxConnections=32;
