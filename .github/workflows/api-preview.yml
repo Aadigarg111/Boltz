@@ -23,6 +23,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: ffmpeg -filters 2>&1 | grep flite
       - run: bash scripts/models.sh
+      - run: node --test api/benchmark.test.cjs
       - run: node api/test.cjs
       - run: node tests/clean.cjs
       - run: node tests/engine.cjs

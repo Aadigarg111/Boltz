@@ -31,6 +31,20 @@ See [OpenAPI contract](openapi.json). STT supports explicit en, ru, uk, hi, mr, 
 
 Run `node api/test.cjs` for HTTP integration smoke and quota/rate/revocation tests. It generates a local synthetic spoken sentence, sends the resulting PCM to the actual STT API, and asserts the transcript. Test requires installed FFmpeg/libflite and pinned model files.
 
+### Reproduce local performance and test proposed costs
+
+```bash
+node --test api/benchmark.test.cjs
+node api/benchmark.cjs --warm-runs 3
+# Optional illustration using your own monthly fixed cost and effective STT worker utilization:
+node api/benchmark.cjs --warm-runs 3 --monthly-inr 2248 --utilization 0.20
+```
+
+The benchmark starts a separate loopback HTTP service on an ephemeral port, creates a temporary private metering database and key, generates a fixed **synthetic English** utterance via `/v1/speech`, validates its PCM WAV, and submits it through `/v1/transcribe`. It checks the actual `/v1/usage` counters against expected charges. The temporary database is removed on normal completion/error; no customer recordings, external services, persistent keys or production data are used. The JSON report includes first TTS worker-call time, cold STT model-load time, individual warm runs, mean latency, real-time factor (RTF), synthetic transcript match and Linux service RSS (not transient FFmpeg child memory). RTF below 1 is faster than playback. This short synthetic fixture measures the API entry point, **not** human-speech accuracy, multilingual accuracy, concurrency or hosted performance; compare with diverse consented recordings and longer inputs before rollout.
+
+The optional capacity calculation requires both inputs: monthly INR and effective worker utilization (fraction above zero and at most one, not CPU percentage). It uses the measured mean warm RTF: audio minutes = 43,200 × utilization ÷ RTF and fixed INR/minute = supplied cost ÷ audio minutes. This is a single STT worker/30-day hypothetical, not a hosting price, production SLA or paid subscription. It excludes synthesis, retries, taxes, payment processing, network, support and other bottlenecks.
+
+
 ## Identity, metering, security
 - Free: 15 STT minutes + 5k TTS chars, 10 authenticated requests/min.
 - Starter: 150 min + 20k chars, 20 rpm.
