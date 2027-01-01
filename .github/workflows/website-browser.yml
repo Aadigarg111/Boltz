@@ -8,6 +8,8 @@ on:
       - 'scripts/models.sh'
       - 'scripts/engine.sha256'
       - 'tests/browser.cjs'
+      - 'tests/model-loader-browser.cjs'
+      - 'api/engine.cjs'
       - '.github/workflows/website-browser.yml'
   workflow_dispatch:
 permissions:
@@ -31,3 +33,9 @@ jobs:
         run: bash scripts/site.sh dist
       - name: Responsive layout, navigation and real browser model smoke tests
         run: node tests/browser.cjs dist
+      - name: Verify missing or corrupt engine recovery with real local synthetic speech
+        run: |
+          if ! ffmpeg -hide_banner -filters 2>&1 | grep flite; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+          node tests/model-loader-browser.cjs dist

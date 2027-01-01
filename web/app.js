@@ -74,10 +74,33 @@ if(!native&&Array.from($('language').options).some(o=>o.value===preference)){
  save('language',preference)
 }
 const packs={'en-ru-uk':'en-ru-uk.tzf.gz','hi-mr-ur':'hi-mr-ur.tzf.gz'}
-async function resource(path){
- const res=await fetch(path)
+async function resource(path,signal){
+ const res=await fetch(path,signal?{signal}:undefined)
  if(!res.ok)throw Error('Cannot load '+path)
  return new Uint8Array(await res.arrayBuffer())
+}
+// These engine pins must match scripts/engine.sha256. Browser and packaged
+// runtimes use the same verified bytes; the standard engine is not a bypass.
+const enginePins={
+ 'fast.wasm':{size:881201,sha:'02f5b68c069a71596817992adfdfeb1657e979b39fdb9463c48ecbef7acf1e1d'},
+ 'tinyasr.wasm':{size:885977,sha:'feaf674f85b66ff80243397f3c10f103d5eef92ffae277490601ea45af2eb0e7'}
+}
+async function verifiedEngine(name){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000)
+ try{
+  const bytes=await resource(name,controller.signal),pin=enginePins[name]
+  if(bytes.byteLength!==pin.size)throw Error('Incomplete speech engine: '+name)
+  if(!globalThis.crypto?.subtle)throw Error('Cannot verify speech engine in this browser')
+  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
+  const hex=Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')
+  if(hex!==pin.sha)throw Error('Speech engine integrity check failed: '+name)
+  if(!WebAssembly.validate(bytes))throw Error('Speech engine not supported: '+name)
+  return bytes
+ }finally{clearTimeout(timer)}
+}
+async function loadEngine(){
+ try{return await verifiedEngine('fast.wasm')}
+ catch{return verifiedEngine('tinyasr.wasm')}
 }
 const sizes={'silero_vad.onnx.gz':1936861,'tinypar.tpar.gz':714848,'en-ru-uk.tzf.gz':33400935,'hi-mr-ur.tzf.gz':31845599}
 function tracker(gen,pack){
@@ -167,7 +190,7 @@ async function prepare(){
  try{
   const track=tracker(gen,packs[key])
   if(!native)track('start',0)
-  const [wasm, ...files]=await Promise.all([resource('fast.wasm').then(b=>WebAssembly.validate(b)?b:resource('tinyasr.wasm')),model('silero_vad.onnx.gz',track),model(packs[key],track),model('tinypar.tpar.gz',track)])
+  const [wasm, ...files]=await Promise.all([loadEngine(),model('silero_vad.onnx.gz',track),model(packs[key],track),model('tinypar.tpar.gz',track)])
   if(gen!==generation)return
   const url=URL.createObjectURL(new Blob([SpeechEngine.toString(),'\n(',workerBody.toString(),')()'],{type:'text/javascript'}))
   const w=worker=new Worker(url)
